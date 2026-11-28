@@ -58,3 +58,14 @@
 - GitHub Pages DNS: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site
 - GigaChat image generation: https://developers.sber.ru/docs/ru/gigachat/guides/images-generation
 - Yandex Shedevrum: https://yandex.ru/support/shedevrum/ru/
+
+## Проверка из сети с российским IP — 29 ноября 2026
+
+Выполнена отдельная браузерная проверка через прокси с выходом в России. Результат:
+
+- `https://kirillovec.ru/` — главная страница открылась и отрисовалась.
+- `https://kirillovec.ru/studio/?mode=image` — студия открылась, интерфейс и режимы загрузились.
+- `https://api.kirillovec.ru/api/v1/capabilities` — HTTP 200, JSON с включёнными image и image-to-image возможностями.
+- Ошибок HTTP/сети при этих GET-запросах не обнаружено.
+
+Это подтверждает доступность перечисленных страниц и GET-endpoint из проверенной российской точки выхода. Это **не подтверждает** успешный POST-запрос генерации, получение изображения, работу OAuth, доступность из всех российских операторов или стабильность маршрута в любое время. Реальный inference не запускался, чтобы не расходовать гостевой лимит (1 изображение за 24 часа).
