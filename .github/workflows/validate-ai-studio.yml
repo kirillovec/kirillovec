@@ -19,16 +19,33 @@ jobs:
           node --check src/index.js
           node --check studio/config.js
           node --check studio/app.js
+          node --check studio/suno-tools.js
+          node --check studio/suno-pro-tools.js
+          node --check studio/auth-banner.js
       - name: Verify required files
         run: |
           test -s studio/index.html
           test -s studio/config.js
           test -s studio/app.js
+          test -s studio/suno-tools.js
+          test -s studio/suno-pro-tools.js
+          test -s studio/auth-banner.js
           grep -q 'id="project-list"' studio/index.html
           grep -q 'function renderProjects' studio/app.js
+          grep -q 'function buildVideoPrompt' studio/app.js
+          grep -q 'function buildTextDraft' studio/app.js
+          grep -q 'imageHistory: history' studio/app.js
+          grep -q 'payload.imageHistory' studio/app.js
           grep -q 'maxEdge = 496' studio/app.js
           grep -q 'id="file-input"' studio/index.html
           grep -q 'id="generate"' studio/index.html
+          grep -q 'id="video-panel"' studio/index.html
+          grep -q 'id="text-panel"' studio/index.html
+          grep -q 'id="suno-download-pack"' studio/index.html
+          grep -q 'id="suno-cover-editor-export"' studio/index.html
+          grep -q 'id="suno-caption-download-lrc"' studio/index.html
+          grep -q 'id="suno-caption-download-srt"' studio/index.html
+          grep -q 'id="suno-batch-download"' studio/index.html
           grep -q 'id="api-status"' studio/index.html
           grep -q 'giga.chat' studio/index.html
           grep -q 'shedevrum.ai' studio/index.html
