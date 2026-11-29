@@ -1,0 +1,79 @@
+(function () {
+  "use strict";
+  const apiBase = String((window.AI_STUDIO_CONFIG || {}).apiBaseUrl || "").replace(/\/$/, "");
+  const $ = (s) => document.querySelector(s);
+
+  async function refreshLimits() {
+    const banner = $("#limit-banner");
+    const text = $("#limit-banner-text");
+    const cta = $("#limit-banner-cta");
+    if (!banner || !text) return;
+    if (!apiBase) {
+      banner.style.display = "flex";
+      text.textContent = "API не настроен — лимиты недоступны.";
+      return;
+    }
+    try {
+      const res = await fetch(apiBase + "/api/v1/capabilities", {
+        credentials: "include",
+        cache: "no-store",
+      });
+      const data = await res.json().catch(() => ({}));
+      const plan = data.plan || (data.guest ? "guest" : "free");
+      const img = (data.limits && data.limits.image) || {};
+      const remaining = typeof img.remaining === "number" ? img.remaining : null;
+      const max = img.max;
+      const windowSec = img.windowSeconds || 3600;
+
+      banner.style.display = "flex";
+      banner.classList.remove("warn", "pro");
+
+      if (plan === "pro") {
+        banner.classList.add("pro");
+        text.innerHTML =
+          "<strong>Pro</strong> · изображения: " +
+          (remaining != null ? remaining + " из " + max : "до " + max) +
+          " / " +
+          (windowSec >= 86400 ? "сутки" : "час");
+        if (cta) cta.style.display = "none";
+      } else if (plan === "guest") {
+        if (remaining != null && remaining <= 0) banner.classList.add("warn");
+        text.innerHTML =
+          "<strong>Гость</strong> · осталось генераций: " +
+          (remaining != null ? remaining : "—") +
+          " / " +
+          (max || 1) +
+          " в сутки. Регистрация поднимает лимит.";
+        if (cta) {
+          cta.style.display = "";
+          cta.textContent = "Создать аккаунт →";
+          cta.href = "/account/";
+        }
+      } else {
+        if (remaining != null && remaining <= 2) banner.classList.add("warn");
+        text.innerHTML =
+          "<strong>Free</strong> · осталось: " +
+          (remaining != null ? remaining : "—") +
+          " / " +
+          (max || 20) +
+          " в час. Pro — выше лимит.";
+        if (cta) {
+          cta.style.display = "";
+          cta.textContent = "Перейти на Pro →";
+          cta.href = "/account/#pro";
+        }
+      }
+    } catch (e) {
+      banner.style.display = "none";
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", refreshLimits);
+  } else {
+    refreshLimits();
+  }
+
+  window.addEventListener("kirillovec:job-done", refreshLimits);
+  window.refreshStudioLimits = refreshLimits;
+})();
