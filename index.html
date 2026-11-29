@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090a0f">
-<title>kirillovec AI Studio — музыка, изображения, видео и тексты</title>
+<title>kirillovec AI Studio — аудио, тексты, фото и видео</title>
   <!-- Yandex.Metrika counter -->
 <script type="text/javascript">
     (function(m,e,t,r,i,k,a){
@@ -17,12 +17,12 @@
 </script>
 <noscript><div><img src="https://mc.yandex.ru/watch/114683003" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 <!-- /Yandex.Metrika counter -->
-<meta name="description" content="Единая AI Creative Studio: подготовка музыки и промптов под Suno, генерация и редактирование изображений, видео-сценарии и тексты.">
+<meta name="description" content="AI Creative Studio: Style + Lyrics под Suno, тексты, обложки и видео-промпты. Единая рабочая среда для музыки и контента.">
 <link rel="canonical" href="https://kirillovec.ru/">
 <meta name="robots" content="index,follow,max-image-preview:large"><meta name="author" content="kirillovec">
 <meta property="og:type" content="website"><meta property="og:site_name" content="kirillovec AI Studio">
-<meta property="og:title" content="kirillovec AI Studio — создавай без границ">
-<meta property="og:description" content="Аудио · Изображения · Видео · Тексты. Единая творческая среда.">
+<meta property="og:title" content="kirillovec AI Studio — аудио, тексты, фото и видео">
+<meta property="og:description" content="Приоритет: работа с Suno, тексты, затем изображения и видео. Одна творческая среда.">
 <meta property="og:url" content="https://kirillovec.ru/">
 <meta property="og:image" content="https://ava.yourtunes.net/files/500//f9/bc/ef/0ef6ff0ca82d84161e04.jpg">
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -31,24 +31,68 @@
 *{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;color:var(--text);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% -10%,#302343 0,transparent 48%),linear-gradient(160deg,#090a0f,#10111a 65%,#0b0c12)}a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}
 header{min-height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12;gap:16px}.brand{font-weight:850;letter-spacing:.2px;font-size:19px;display:flex;align-items:center;gap:11px}.mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#e5d5ff,#9773e7);color:#17121f;font-weight:900}.nav{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.nav a:hover{color:var(--accent)}
 main{padding:66px 0 76px}.hero{text-align:center;max-width:820px;margin:auto}.kicker{color:var(--accent);font-size:11px;letter-spacing:2.8px;text-transform:uppercase;font-weight:800}.hero h1{font-size:clamp(38px,7vw,72px);letter-spacing:-2.8px;line-height:1.01;margin:18px 0}.hero h1 span{color:#c9a7ff}.lead{max-width:680px;margin:0 auto;color:var(--muted);font-size:17px}.cta{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:30px 0 0}.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:999px;font-size:14px;font-weight:800}.primary{background:linear-gradient(105deg,#e0ceff,#a989ed);color:#17121f}.secondary{background:#1c1824;color:#e8dcff;border:1px solid #46375b}
-.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:54px auto 0}.tool{min-height:220px;padding:22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#171722,#11121a);transition:transform .2s,border-color .2s;display:flex;flex-direction:column}.tool:hover{transform:translateY(-4px);border-color:#8064ad}.tool .ico{font-size:28px;margin-bottom:18px}.tool h2{font-size:19px;margin:0 0 7px}.tool p{font-size:13px;color:var(--muted);margin:0 0 16px}.tool .go{margin-top:auto;color:var(--accent);font-size:13px;font-weight:800}.tool.featured{border-color:#655087;background:linear-gradient(145deg,#211a2e,#12121b)}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:54px auto 0}.tool{min-height:220px;padding:22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#171722,#11121a);transition:transform .2s,border-color .2s;display:flex;flex-direction:column}.tool:hover{transform:translateY(-4px);border-color:#8064ad}.tool .ico{font-size:28px;margin-bottom:18px}.tool h2{font-size:19px;margin:0 0 7px}.tool p{font-size:13px;color:var(--muted);margin:0 0 16px}.tool .go{margin-top:auto;color:var(--accent);font-size:13px;font-weight:800}.tool.featured{border-color:#655087;background:linear-gradient(145deg,#211a2e,#12121b)}
 .strip{margin:32px auto 0;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:#12141c;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.strip strong{font-size:15px}.strip p{margin:4px 0 0;color:var(--muted);font-size:12px}.strip a{color:var(--accent);font-weight:800;font-size:13px}.section-title{text-align:center;margin:62px 0 20px;font-size:22px}.benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.benefit{padding:18px;border:1px solid var(--line);border-radius:14px;background:#11121a}.benefit b{display:block;margin-bottom:5px;font-size:14px}.benefit span{font-size:12px;color:var(--muted)}footer{border-top:1px solid #ffffff12;padding:22px 0;color:#777887;font-size:12px;text-align:center}
-@media(max-width:850px){.tools{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.wrap{width:calc(100% - 28px)}header{padding:14px 0;align-items:flex-start;flex-direction:column}.nav{gap:12px}.tools{grid-template-columns:1fr}.tool{min-height:0}.hero h1{letter-spacing:-1.6px}.benefits{grid-template-columns:1fr}main{padding:48px 0}}
+@media(max-width:850px){.tools{grid-template-columns:1fr 1fr}}@media(max-width:600px){.wrap{width:calc(100% - 28px)}header{padding:14px 0;align-items:flex-start;flex-direction:column}.nav{gap:12px}.tools{grid-template-columns:1fr}.tool{min-height:0}.hero h1{letter-spacing:-1.6px}.benefits{grid-template-columns:1fr}main{padding:48px 0}}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://kirillovec.ru/#website","url":"https://kirillovec.ru/","name":"kirillovec AI Studio","inLanguage":"ru-RU"},{"@type":"SoftwareApplication","@id":"https://kirillovec.ru/#software","name":"kirillovec AI Creative Studio","url":"https://kirillovec.ru/studio/","applicationCategory":"MultimediaApplication","operatingSystem":"Web","inLanguage":"ru-RU","description":"Творческая веб-студия для подготовки музыки, изображений, видео и текстов."}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://kirillovec.ru/#website","url":"https://kirillovec.ru/","name":"kirillovec AI Studio","inLanguage":"ru-RU"},{"@type":"SoftwareApplication","@id":"https://kirillovec.ru/#software","name":"kirillovec AI Creative Studio","url":"https://kirillovec.ru/studio/","applicationCategory":"MultimediaApplication","operatingSystem":"Web","inLanguage":"ru-RU","description":"Творческая веб-студия: приоритет аудио (Suno), тексты, изображения и видео."}]}</script>
 </head>
 <body><div class="wrap">
-<header><a class="brand" href="/"><span class="mark">K</span><span>kirillovec <span style="color:#c9a7ff">AI STUDIO</span></span></a><nav class="nav"><a href="/studio/?mode=audio">Аудио</a><a href="/studio/?mode=image">Изображения</a><a href="/studio/?mode=video">Видео</a><a href="/studio/?mode=text">Тексты</a><a href="/account/">Аккаунт</a></nav></header>
+<header><a class="brand" href="/"><span class="mark">K</span><span>kirillovec <span style="color:#c9a7ff">AI STUDIO</span></span></a><nav class="nav"><a href="/studio/?mode=audio">Аудио</a><a href="/studio/?mode=text">Тексты</a><a href="/studio/?mode=image">Фото</a><a href="/studio/?mode=video">Видео</a><a href="/account/">Аккаунт</a></nav></header>
 <main>
-<section class="hero"><div class="kicker">AI CREATIVE STUDIO · KIRILLOVEC</div><h1>ТВОЯ ИДЕЯ.<br><span>ТВОЙ КОНТЕНТ.</span></h1><p class="lead">Создавай музыку и готовь промпты под Suno, генерируй изображения, разрабатывай видео и пиши тексты — в одной творческой среде.</p><div class="cta"><a class="btn primary" href="/studio/">✦ Открыть AI Studio</a><a class="btn secondary" href="/studio/?mode=audio">Начать с аудио →</a></div></section>
-<section class="tools" aria-label="Инструменты AI Studio">
-<a class="tool featured" href="/studio/?mode=audio"><div class="ico">🎧</div><h2>Аудио</h2><p>Lyrics, Style Builder, музыкальные концепции и подготовка промптов под Suno.</p><span class="go">Открыть аудиомастерскую →</span></a>
-<a class="tool featured" href="/studio/?mode=image"><div class="ico">✦</div><h2>Изображения</h2><p>Создание картинок по описанию, редактирование фотографий и работа с референсами.</p><span class="go">Создать изображение →</span></a>
-<a class="tool" href="/studio/?mode=video"><div class="ico">🎬</div><h2>Видео</h2><p>Сценарии, раскадровки и промпты для Text to Video и Image to Video.</p><span class="go">Создать видеоконцепцию →</span></a>
-<a class="tool" href="/studio/?mode=text"><div class="ico">✍️</div><h2>Тексты</h2><p>Песни, стихи, сценарии, описания и промпты для творческих задач.</p><span class="go">Открыть текстовую мастерскую →</span></a>
+<section class="hero">
+  <div class="kicker">AI CREATIVE STUDIO · KIRILLOVEC</div>
+  <h1>АУДИО.<br><span>ТЕКСТ.</span><br>ФОТО · ВИДЕО</h1>
+  <p class="lead">Готовь Style + Lyrics под Suno, собирай тексты, делай обложки и видео-промпты — в одной среде. Приоритет: музыка и слова.</p>
+  <div class="cta">
+    <a class="btn primary" href="/studio/?mode=audio">✦ Открыть аудиомастерскую</a>
+    <a class="btn secondary" href="/studio/">Вся Studio →</a>
+  </div>
 </section>
-<div class="strip"><div><strong>Одна идея — несколько форматов</strong><p>Собери текст, музыкальный стиль, визуал и сценарий клипа в единую концепцию.</p></div><a href="/studio/?mode=text">Запустить творческий конвейер →</a></div>
-<h2 class="section-title">Всё необходимое для работы над проектом</h2>
-<section class="benefits"><div class="benefit"><b>Единый рабочий процесс</b><span>Переходи от идеи к аудио, изображению, видео и тексту.</span></div><div class="benefit"><b>Сохранение и скачивание</b><span>Забирай готовые изображения, аудио и текстовые материалы.</span></div><div class="benefit"><b>Библиотека шаблонов</b><span>Используй готовые жанры, стили, структуры и сценарии.</span></div></section>
-<div class="strip"><div><strong>Творчество kirillovec</strong><p>Авторская музыка и портфолио — отдельная часть проекта.</p></div><a href="/artist/">Открыть страницу артиста →</a></div>
-</main><footer>© 2026 kirillovec · AI Creative Studio · <a href="/referrals/" style="color:#a4a3b1">Сервисы и инструменты</a> · <a href="/artist/" style="color:#a4a3b1">Артист</a></footer></div></body></html>
+
+<section class="tools" aria-label="Инструменты AI Studio">
+  <a class="tool featured" href="/studio/?mode=audio">
+    <div class="ico">🎧</div>
+    <h2>Аудио · Suno</h2>
+    <p>Style Builder, Lyrics, параметры, копирование пакета и открытие Suno. Экспорт Style + Lyrics, LRC/SRT, подготовка релиза.</p>
+    <span class="go">Открыть аудиомастерскую →</span>
+  </a>
+  <a class="tool featured" href="/studio/?mode=text">
+    <div class="ico">✍️</div>
+    <h2>Тексты</h2>
+    <p>Структура песни, стихи, сценарии, описания. Быстрые шаблоны и сборка рабочего текста.</p>
+    <span class="go">Открыть текстовую мастерскую →</span>
+  </a>
+  <a class="tool" href="/studio/?mode=image">
+    <div class="ico">✦</div>
+    <h2>Фото и видео</h2>
+    <p>Промпты для изображений, редактирование кадров, обложки. Видео-концепции для Text-to-Video и Image-to-Video.</p>
+    <span class="go">Открыть визуальную мастерскую →</span>
+  </a>
+</section>
+
+<div class="strip">
+  <div>
+    <strong>Одна идея — несколько форматов</strong>
+    <p>Из одной мысли: Style + Lyrics под Suno, текст, промпт обложки и видео-концепция.</p>
+  </div>
+  <a href="/studio/?mode=text">Запустить творческий конвейер →</a>
+</div>
+
+<h2 class="section-title">Всё необходимое для работы</h2>
+<section class="benefits">
+  <div class="benefit"><b>Suno-ready пакет</b><span>Style, Lyrics, название и настройки — одним копированием.</span></div>
+  <div class="benefit"><b>Локальные инструменты</b><span>Экспорт, LRC/SRT, квадратная обложка и ZIP без серверных лимитов.</span></div>
+  <div class="benefit"><b>Шаблоны и пресеты</b><span>Жанры, структуры песен, видео- и текстовые шаблоны.</span></div>
+</section>
+
+<div class="strip" style="opacity:.85">
+  <div>
+    <strong>Творчество kirillovec</strong>
+    <p>Авторская музыка и портфолио — отдельная часть проекта.</p>
+  </div>
+  <a href="/artist/">Страница артиста →</a>
+</div>
+</main>
+<footer>© 2026 kirillovec · AI Creative Studio · <a href="/referrals/" style="color:#a4a3b1">Сервисы</a> · <a href="/artist/" style="color:#a4a3b1">Артист</a></footer>
+</div></body></html>
