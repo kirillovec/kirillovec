@@ -1,13 +1,13 @@
 # kirillovec AI Creative Studio
 
-> kirillovec.ru is a Russian-language creative workspace focused on audio, image, video and text creation.
+> kirillovec.ru is a Russian-language creative workspace focused first on audio (Suno) and text, then photo and video.
 
 ## Main tools
-- https://kirillovec.ru/studio/?mode=audio — Audio workshop: lyrics structure, Style Builder, Suno prompt pack, Weirdness and Style Influence notes, copy-and-open workflow.
+- https://kirillovec.ru/studio/?mode=audio — Audio workshop: lyrics structure, Style Builder, Suno prompt pack, copy-and-open workflow, LRC/SRT, release toolkit.
+- https://kirillovec.ru/studio/?mode=text — Text templates and structured prompt drafting for songs, poems, scripts, ads and descriptions.
 - https://kirillovec.ru/studio/?mode=image — Image generation and reference-based editing through configured Cloudflare Workers AI models.
 - https://kirillovec.ru/studio/?mode=video — Video prompt builder for Text to Video and Image to Video with external provider handoff.
-- https://kirillovec.ru/studio/?mode=text — Text templates and structured prompt drafting for songs, poems, scripts, ads and descriptions.
-- https://kirillovec.ru/ — Main AI Creative Studio homepage.
+- https://kirillovec.ru/ — Main AI Creative Studio homepage (Audio → Text → Photo/Video).
 - https://kirillovec.ru/account/ — Account and user settings.
 - https://kirillovec.ru/artist/ — Secondary artist profile and music releases.
 - https://kirillovec.ru/творчество/ — Secondary creative portfolio.
@@ -15,15 +15,15 @@
 
 ## Product priorities
 1. Audio workshop: Suno-ready Style/Lyrics builder, song structure, vocal and production presets, copy/open handoff and downloadable prompt packs. Audio API generation remains disabled unless separately approved for cost.
-2. Image generation and image editing with reference uploads, aspect-ratio workflows and direct result downloads.
-3. Video concepts, storyboard prompts and transparent handoff to external video services; in-site rendering is not currently enabled.
-4. Text workshop for lyrics, poems, scripts, ads, descriptions and reusable AI prompts.
+2. Text workshop for lyrics, poems, scripts, ads, descriptions and reusable AI prompts.
+3. Image generation and image editing with reference uploads, aspect-ratio workflows and direct result downloads.
+4. Video concepts, storyboard prompts and transparent handoff to external video services; in-site rendering is not currently enabled.
 5. Unified browser-local project library, editable drafts, JSON backup and downloads.
 
 ## Product positioning
 - This is an AI Creative Studio first, not an artist portfolio.
-- Audio and image creation are the two lead tools; video and text are supporting creation tools.
-- Artist releases and portfolio pages are secondary destinations.
+- Lead tools: Audio (Suno) and Text. Photo and Video support the creative pipeline.
+- Artist releases and portfolio pages are secondary destinations and are not promoted on the homepage hero.
 
 ## Capability and cost transparency
 - Suno handoff mode copies Style, Lyrics, title and settings into the clipboard and opens Suno. This does not require a Suno API key; Suno account limits and terms apply.
