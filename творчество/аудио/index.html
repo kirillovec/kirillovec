@@ -87,6 +87,19 @@ footer a:hover{color:var(--accent)}
    <div class="tool-note">Ссылка вида suno.com/song/ или suno.com/s/ — это страница, а не прямой файл. Автоматическое получение аудио по публичной ссылке требует отдельного серверного загрузчика; мы не просим пароль, cookies или API-ключ Suno и не имитируем успешное скачивание.</div>
   </article>
   <article class="tool-card">
+   <h3>🏷️ Теги MP3 и обложка</h3>
+   <p>Добавь название, исполнителя, альбом и JPEG/PNG-обложку прямо в MP3. Обработка выполняется локально в браузере.</p>
+   <label for="suno-tag-audio">MP3-файл</label>
+   <input class="tool-file" id="suno-tag-audio" type="file" accept=".mp3,audio/mpeg">
+   <label for="suno-tag-title">Название трека</label><input id="suno-tag-title" type="text" placeholder="Название композиции">
+   <label for="suno-tag-artist">Исполнитель</label><input id="suno-tag-artist" type="text" placeholder="kirillovec">
+   <label for="suno-tag-album">Альбом</label><input id="suno-tag-album" type="text" placeholder="Название альбома">
+   <label for="suno-tag-cover">Обложка JPEG или PNG</label><input class="tool-file" id="suno-tag-cover" type="file" accept="image/jpeg,image/png">
+   <div class="tool-actions"><button class="tool-btn primary" id="suno-write-tags" type="button">Сохранить MP3 с тегами</button></div>
+   <p class="tool-status" id="suno-tag-status" role="status" aria-live="polite"></p>
+   <p class="tool-help">Создаётся новый MP3 с ID3v2.4. Исходный файл не изменяется. Аудиопоток не перекодируется.</p>
+  </article>
+  <article class="tool-card">
    <h3>📝 Форматирование Lyrics</h3>
    <p>Приведи текст к структуре Suno, добавь секции и экспортируй TXT.</p>
    <label for="suno-lyrics">Текст песни</label>
@@ -156,6 +169,41 @@ player?.addEventListener("error", () => { status.textContent = "Браузер �
  saveOriginal?.addEventListener('click',()=>{if(selectedFile)save(selectedFile,selectedFile.name)});
  $('suno-convert-wav')?.addEventListener('click',async()=>{if(!selectedFile)return;try{say('suno-download-status','Конвертирую аудио в WAV в браузере…');const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Web Audio API не поддерживается этим браузером');const ctx=new AC();const buffer=await ctx.decodeAudioData(await selectedFile.arrayBuffer());const channels=buffer.numberOfChannels,length=buffer.length,rate=buffer.sampleRate;const out=new ArrayBuffer(44+length*channels*2),view=new DataView(out);const write=(o,s)=>{for(let i=0;i<s.length;i++)view.setUint8(o+i,s.charCodeAt(i))};write(0,'RIFF');view.setUint32(4,36+length*channels*2,true);write(8,'WAVE');write(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels,true);view.setUint32(24,rate,true);view.setUint32(28,rate*channels*2,true);view.setUint16(32,channels*2,true);view.setUint16(34,16,true);write(36,'data');view.setUint32(40,length*channels*2,true);let offset=44;for(let i=0;i<length;i++)for(let c=0;c<channels;c++){let v=Math.max(-1,Math.min(1,buffer.getChannelData(c)[i]));view.setInt16(offset,v<0?v*32768:v*32767,true);offset+=2}save(new Blob([out],{type:'audio/wav'}),selectedFile.name.replace(/\.[^.]+$/,'')+'.wav');await ctx.close();say('suno-download-status','Готово: WAV сохранён. Это локальная конвертация, не мастер-файл Suno.');}catch(e){say('suno-download-status','Не удалось конвертировать: '+e.message)}});
  $('suno-url-download')?.addEventListener('click',async()=>{const raw=$('suno-audio-url').value.trim();try{const u=new URL(raw);if(!['http:','https:'].includes(u.protocol))throw Error();if(/(^|\.)suno\.com$/i.test(u.hostname)){say('suno-download-status','Это ссылка на страницу Suno, а не прямой аудиофайл. Открой её в Suno и используй официальный Download.');window.open(u.href,'_blank','noopener');return;}if(!/(^|\.)(cdn1\.suno\.ai|cdn2\.suno\.ai)$/i.test(u.hostname)){say('suno-download-status','Для безопасности поддерживаются прямые ссылки с cdn1.suno.ai или cdn2.suno.ai.');return;}say('suno-download-status','Получаю файл…');try{const response=await fetch(u.href,{mode:'cors'});if(!response.ok)throw Error('HTTP '+response.status);const blob=await response.blob();const ext=(u.pathname.match(/\.(mp3|m4a|wav|mp4)(?:$|\?)/i)||[])[1]||'mp3';save(blob,'suno-track.'+ext);say('suno-download-status','Файл скачан.');}catch{window.open(u.href,'_blank','noopener');say('suno-download-status','Браузер не разрешил прямое сохранение. Файл открыт в новой вкладке — выбери «Скачать» в меню браузера.');}}catch{say('suno-download-status','Вставь корректную HTTPS-ссылку на файл.');}});
+ const tagAudio=$('suno-tag-audio');
+ $('suno-write-tags')?.addEventListener('click',async()=>{
+  const file=tagAudio?.files?.[0],cover=$('suno-tag-cover')?.files?.[0];
+  const title=$('suno-tag-title').value.trim(),artist=$('suno-tag-artist').value.trim(),album=$('suno-tag-album').value.trim();
+  if(!file){say('suno-tag-status','Сначала выбери MP3-файл.');return}
+  if(!/\.mp3$/i.test(file.name)){say('suno-tag-status','Редактор тегов работает с MP3.');return}
+  if(!title&&!artist&&!album&&!cover){say('suno-tag-status','Заполни хотя бы одно поле или добавь обложку.');return}
+  if(cover&&cover.size>8*1024*1024){say('suno-tag-status','Обложка больше 8 МБ. Выбери файл меньшего размера.');return}
+  try{
+   say('suno-tag-status','Записываю ID3-теги…');
+   const enc=new TextEncoder(),parts=[];
+   const syncsafe=n=>new Uint8Array([(n>>21)&127,(n>>14)&127,(n>>7)&127,n&127]);
+   const frame=(id,data)=>{const head=new Uint8Array(10);for(let i=0;i<4;i++)head[i]=id.charCodeAt(i);head.set(syncsafe(data.length),4);return new Blob([head,data])};
+   const textFrame=(id,value)=>{if(!value)return;const txt=enc.encode(value);const data=new Uint8Array(txt.length+1);data[0]=3;data.set(txt,1);parts.push(frame(id,data))};
+   textFrame('TIT2',title);textFrame('TPE1',artist);textFrame('TALB',album);
+   if(cover){
+    const mime=cover.type==='image/png'?'image/png':'image/jpeg',img=new Uint8Array(await cover.arrayBuffer());
+    const desc=enc.encode('Cover'),prefix=enc.encode(mime);
+    const data=new Uint8Array(1+prefix.length+1+1+desc.length+1+img.length);
+    let p=0;data[p++]=0;data.set(prefix,p);p+=prefix.length;data[p++]=0;data[p++]=3;data.set(desc,p);p+=desc.length;data[p++]=0;data.set(img,p);
+    parts.push(frame('APIC',data));
+   }
+   const frames=new Blob(parts),frameBytes=await frames.arrayBuffer(),tagSize=frameBytes.byteLength;
+   if(tagSize>0x0fffffff)throw Error('Размер тегов слишком велик');
+   const tagHeader=new Uint8Array(10);tagHeader.set([73,68,51,4,0,0]);tagHeader.set(syncsafe(tagSize),6);
+   const original=await file.arrayBuffer(),bytes=new Uint8Array(original);
+   let offset=0;
+   if(bytes.length>=10&&bytes[0]===73&&bytes[1]===68&&bytes[2]===51){
+    const old=(bytes[6]<<21)|(bytes[7]<<14)|(bytes[8]<<7)|bytes[9];offset=10+old+((bytes[5]&16)?10:0);
+   }
+   const audio=original.slice(Math.min(offset,original.byteLength));
+   save(new Blob([tagHeader,frameBytes,audio],{type:'audio/mpeg'}),file.name.replace(/\.mp3$/i,'')+'-tagged.mp3');
+   say('suno-tag-status','Готово: новый MP3 сохранён. Исходный аудиопоток оставлен без перекодирования.');
+  }catch(e){say('suno-tag-status','Ошибка записи тегов: '+e.message)}
+ });
  const lyrics=$('suno-lyrics');
  $('suno-structure-tags')?.addEventListener('click',e=>{const b=e.target.closest('[data-tag]');if(!b||!lyrics)return;const start=lyrics.selectionStart,end=lyrics.selectionEnd,v=lyrics.value;lyrics.value=v.slice(0,start)+(start&&v[start-1]!='\n'?'\n':'')+b.dataset.tag+'\n'+v.slice(end);lyrics.focus();});
  $('suno-clean-lyrics')?.addEventListener('click',()=>{if(!lyrics)return;lyrics.value=lyrics.value.replace(/\r/g,'').replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').trim();say('suno-lyrics-status','Форматирование очищено.');});
