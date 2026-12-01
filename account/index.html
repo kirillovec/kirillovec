@@ -2,42 +2,24 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090a0f">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Аккаунт — kirillovec</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="description" content="Аккаунт AI Studio kirillovec: регистрация, лимиты, Pro.">
+<link rel="canonical" href="https://kirillovec.ru/account/">
 <style>
-:root{color-scheme:dark;--bg:#090a0f;--panel:#12141c;--text:#f4f2f8;--muted:#a4a3b1;--line:#292c39;--gold:#c4a77d;--accent:#c9a7ff}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);font:16px/1.5 system-ui,sans-serif;background:radial-gradient(ellipse at 50% 0%,#1a1528 0,transparent 45%),#090a0f}
-a{color:inherit;text-decoration:none}
-.wrap{width:min(440px,calc(100% - 32px));margin:auto;padding:28px 0 64px}
-nav{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:28px}
-nav a:hover{color:var(--gold)}
-h1{font-weight:700;font-size:30px;margin:0 0 6px;letter-spacing:-.5px}
-.lead{color:var(--muted);margin:0 0 20px;font-size:14px}
-.card,form{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--panel)}
-label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px;letter-spacing:.3px}
-input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0d12;color:var(--text);font:15px system-ui}
-input:focus{outline:none;border-color:#5a4a78}
-.row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}
-button,.btn{border:0;border-radius:999px;padding:11px 16px;font-weight:700;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-button.primary,.btn.primary{background:var(--gold);color:#111}
-button.ghost,.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
-button.link{background:none;color:var(--gold);padding:0;font-weight:600;border:0}
-#msg{min-height:1.4em;margin-top:14px;font-size:14px;color:var(--muted)}
-#msg.ok{color:#9dcc9a}#msg.err{color:#e8a0a0}
-.divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--muted);font-size:12px}
-.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
-.oauth{display:flex;flex-direction:column;gap:8px}
-.oauth button{width:100%;justify-content:center;background:#1a1c26;border:1px solid var(--line);color:var(--text);transition:background .15s,border-color .15s}
-.oauth button:hover{background:#22252f;border-color:#3a3e4c}
-.oauth button.google{background:#fff;color:#1f1f1f;border-color:#dadce0;font-weight:600}
-.oauth button.google:hover{background:#f7f8f8;border-color:#c6c6c6}
-.oauth button.google .g-icon{width:18px;height:18px;flex-shrink:0}
-.badge{display:inline-block;font-size:11px;padding:3px 8px;border-radius:999px;background:#1e2a1e;color:#9dcc9a;margin-left:6px}
-.badge.warn{background:#2a2418;color:#c4a77d}
-.profile-email{font-size:15px;font-weight:600;word-break:break-all}
-.hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.4}
+:root{color-scheme:dark;--bg:#0b0b0d;--card:#121216;--line:#292930;--muted:#92929e;--text:#e8e6ef;--accent:#c9a7ff}
+*{box-sizing:border-box}body{margin:0;font-family:ui-sans-serif,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+.wrap{max-width:480px;margin:0 auto;padding:28px 18px 60px}nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:18px;font-size:13px}nav a{color:var(--muted);text-decoration:none}nav a:hover{color:var(--accent)}
+h1{font-size:1.6rem;margin:0 0 8px}.lead{color:var(--muted);font-size:14px;margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input{width:100%;background:#0f0f13;border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--text);font:inherit}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn,button{appearance:none;border:1px solid var(--line);background:#191820;color:#ded6ed;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.primary{background:linear-gradient(135deg,#7c5cff,#c9a7ff);color:#120f1a;border:0;font-weight:700}
+.ghost{background:transparent}.badge{display:inline-block;font-size:11px;padding:3px 8px;border-radius:99px;background:#2a2430;color:#c9b8e8;margin-left:8px;vertical-align:middle}
+.badge.warn{background:#3a2a1a;color:#e8c9a0}.hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.4}
+#msg{min-height:1.2em;font-size:13px;margin-top:12px}#msg.ok{color:#9dcea0}#msg.err{color:#e8a0a0}
+.profile-email{font-size:15px;font-weight:600;word-break:break-all}.g-icon{width:18px;height:18px;margin-right:8px}
 </style>
 </head>
 <body>
@@ -121,83 +103,71 @@ function escapeAttr(s) {
 function loginForm(mode) {
   const isReg = mode === "register";
   panel.innerHTML =
+    '<div class="card">' +
     '<form id="f">' +
-    "<label>Почта</label>" +
-    '<input name="email" type="email" autocomplete="username" required>' +
+    "<label>Email</label>" +
+    '<input name="email" type="email" autocomplete="email" required>' +
     "<label>Пароль</label>" +
     '<input name="password" type="password" minlength="8" autocomplete="' +
     (isReg ? "new-password" : "current-password") +
     '" required>' +
     (isReg
-      ? '<p class="hint">Пароль от 8 символов. После регистрации пришлём письмо для подтверждения.</p>'
+      ? "<label>Имя / ник (необязательно)</label><input name=\"display_name\" maxlength=\"40\" placeholder=\"kirillovec\">"
       : "") +
     '<div class="row">' +
     '<button class="primary" type="submit">' +
     (isReg ? "Создать аккаунт" : "Войти") +
     "</button>" +
-    '<button class="ghost" type="button" id="toggle">' +
-    (isReg ? "Уже есть аккаунт" : "Создать аккаунт") +
-    "</button>" +
-    "</div>" +
-    (!isReg
-      ? '<div class="row"><button class="link" type="button" id="forgot">Забыли пароль?</button></div>'
-      : "") +
-    "</form>" +
-    '<div class="divider">или</div>' +
-    '<div class="oauth">' +
-    '<button type="button" class="google" data-oauth="google">' +
+    '<button class="ghost" type="button" id="switch">' +
+    (isReg ? "Уже есть аккаунт" : "Регистрация") +
+    "</button></div></form>" +
+    '<div class="row" style="margin-top:12px">' +
+    '<button class="ghost" type="button" id="google">' +
     GOOGLE_ICON +
-    " Войти через Google</button>" +
-    '<button type="button" data-oauth="yandex">Войти через Яндекс</button>' +
-    '<button type="button" data-oauth="vk">Войти через VK</button>' +
-    "</div>" +
-    '<p class="hint">После входа откроется AI Studio. Google OAuth заработает после секретов GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET.</p>';
-
+    "Google</button>" +
+    (isReg
+      ? ""
+      : '<button class="ghost" type="button" id="forgot">Забыл пароль</button>') +
+    "</div></div>";
+  document.getElementById("switch").onclick = () =>
+    loginForm(isReg ? "login" : "register");
+  document.getElementById("google").onclick = () => oauthStart("google");
+  const forgot = document.getElementById("forgot");
+  if (forgot) forgot.onclick = () => forgotForm();
   document.getElementById("f").onsubmit = async (e) => {
     e.preventDefault();
-    say("Отправка…");
+    say(isReg ? "Создаём…" : "Вход…");
     try {
-      const path = isReg ? "/api/v1/auth/register" : "/api/v1/auth/login";
-      const data = await post(path, {
+      const body = {
         email: e.target.email.value,
         password: e.target.password.value
-      });
-      if (isReg) {
-        say(data.message || "Аккаунт создан. Проверь почту.", "ok");
-        setTimeout(() => {
-          window.location.href = "/studio/";
-        }, 1600);
-      } else {
-        say("Вход выполнен — открываю Studio…", "ok");
+      };
+      if (isReg && e.target.display_name)
+        body.display_name = e.target.display_name.value;
+      const data = await post(
+        isReg ? "/api/v1/auth/register" : "/api/v1/auth/login",
+        body
+      );
+      say(isReg ? "Аккаунт создан." : "Готово.", "ok");
+      setTimeout(() => {
         window.location.href = "/studio/";
-      }
+      }, 600);
     } catch (err) {
       say(err.message, "err");
     }
   };
-
-  document.getElementById("toggle").onclick = () =>
-    loginForm(isReg ? "login" : "register");
-  const forgot = document.getElementById("forgot");
-  if (forgot) forgot.onclick = forgotForm;
-  panel.querySelectorAll("[data-oauth]").forEach((b) => {
-    b.onclick = () => oauthStart(b.dataset.oauth);
-  });
 }
 
 function forgotForm() {
   panel.innerHTML =
     '<form id="f">' +
-    "<label>Почта</label>" +
-    '<input name="email" type="email" autocomplete="username" required>' +
+    "<label>Email</label>" +
+    '<input name="email" type="email" autocomplete="email" required>' +
     '<div class="row">' +
-    '<button class="primary" type="submit">Прислать ссылку</button>' +
+    '<button class="primary" type="submit">Сбросить пароль</button>' +
     '<button class="ghost" type="button" id="back">Назад</button>' +
     "</div></form>";
-  document.getElementById("back").onclick = () => {
-    say("");
-    loginForm("login");
-  };
+  document.getElementById("back").onclick = () => loginForm("login");
   document.getElementById("f").onsubmit = async (e) => {
     e.preventDefault();
     say("Отправка…");
@@ -240,14 +210,45 @@ function resetForm() {
 
 function logged(user) {
   const verified = !!user.email_verified;
+  const plan = (user.plan || "free").toLowerCase();
+  const planUntil = user.plan_until || "";
   const badge = verified
     ? '<span class="badge">почта подтверждена</span>'
     : '<span class="badge warn">нужно подтвердить почту</span>';
+  const planBadge =
+    plan === "pro"
+      ? '<span class="badge" style="background:#2a3a2a;color:#b8e0b8;margin-left:6px">Pro</span>'
+      : '<span class="badge" style="background:#2a2430;color:#c9b8e8;margin-left:6px">Free</span>';
+  const proBlock =
+    plan === "pro"
+      ? '<div class="card" id="pro" style="margin-top:14px;border-color:#3a5a3a;background:#121a14">' +
+        "<strong>Pro активен</strong>" +
+        (planUntil
+          ? '<p class="hint" style="margin:6px 0 0">До ' +
+            escapeHtml(String(planUntil).slice(0, 10)) +
+            "</p>"
+          : "") +
+        '<p class="hint" style="margin:8px 0 0">Повышенные лимиты генераций в AI Studio. Спасибо за поддержку.</p>' +
+        '<div class="row" style="margin-top:10px"><a class="btn ghost" href="/studio/">Открыть Studio →</a></div></div>'
+      : '<div class="card" id="pro" style="margin-top:14px">' +
+        "<strong>Тариф Pro</strong>" +
+        '<p class="hint" style="margin:8px 0 0">Выше лимиты генераций изображений, приоритет и поддержка проекта. На старте оплата вручную.</p>' +
+        '<ul class="hint" style="margin:10px 0 0;padding-left:18px;line-height:1.55">' +
+        "<li>Больше генераций в час / сутки</li>" +
+        "<li>История и проекты привязаны к аккаунту</li>" +
+        "<li>Поддержка развития AI Studio</li>" +
+        "</ul>" +
+        '<p class="hint" style="margin:12px 0 0">Напиши на <a href="mailto:kirillovec77@gmail.com?subject=Pro%20plan">kirillovec77@gmail.com</a> или через Boosty — после оплаты Pro включается вручную.</p>' +
+        '<div class="row" style="margin-top:12px">' +
+        '<a class="btn primary" href="https://boosty.to/" target="_blank" rel="noopener">Boosty</a>' +
+        '<a class="btn ghost" href="mailto:kirillovec77@gmail.com?subject=Pro%20plan%20kirillovec">Написать</a>' +
+        "</div></div>";
   panel.innerHTML =
     '<div class="card">' +
     '<div class="profile-email">' +
     escapeHtml(user.email || "") +
     badge +
+    planBadge +
     "</div>" +
     (user.display_name
       ? '<div style="margin-top:6px;color:var(--muted);font-size:14px">' +
@@ -258,6 +259,7 @@ function logged(user) {
       ? '<p class="hint">Без подтверждения почты действуют гостевые лимиты.</p>' +
         '<div class="row"><button class="ghost" type="button" id="resend">Отправить письмо снова</button></div>'
       : "") +
+    proBlock +
     '<form id="profile" style="margin-top:16px;border:0;padding:0;background:transparent">' +
     "<label>Имя / ник</label>" +
     '<input name="display_name" maxlength="40" value="' +
