@@ -9,7 +9,7 @@
     const node = $("#toast");
     if (node) { node.textContent = msg; node.style.display = "block"; }
   };
-  const safe = (v) => String(v || "track").normalize("NFKC").replace(/[\\/:*?"<>|]+/g,"-").replace(/\s+/g,"-").slice(0,80) || "track";
+  const safe = (v) => String(v || "track").normalize("NFKC").replace(/[\\/:*?\"<>|]+/g,"-").replace(/\s+/g,"-").slice(0,80) || "track";
   function download(blob, name) {
     const url = URL.createObjectURL(blob), a = document.createElement("a");
     a.href=url; a.download=name; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove();
@@ -37,9 +37,6 @@
     player.src=playerUrl; player.load();
     const label=$("#suno-preview-name");
     if(label) label.textContent=file.name+" · "+(file.size/1048576).toFixed(2)+" МБ";
-    if(audioInput && audioInput.files?.[0]!==file) {
-      // The preview may use a multi-select file even when the single-file export input differs.
-    }
   }
   audioInput?.addEventListener("change",()=>attachAudio(audioInput.files?.[0]));
   $("#suno-preview-file")?.addEventListener("change",(event)=>attachAudio(event.target.files?.[0]));
@@ -177,5 +174,59 @@
     const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
     const rows=[["№","Файл","Размер, байт","MIME"],...batchFiles.map((f,i)=>[i+1,f.name,f.size,f.type])];
     download(new Blob(["\uFEFF"+rows.map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}),safe(title?.value||"suno-playlist")+"-playlist.csv");
+  });
+
+  // Project ZIP: Style + Lyrics + LRC/SRT + metadata from current builder
+  $("#export-project-zip")?.addEventListener("click", async () => {
+    const t = (title?.value || packTitle?.value || "project").trim() || "project";
+    const styleText = (packStyle?.value || (style?.textContent?.includes("Выбери чипы") ? "" : style?.textContent) || "").trim();
+    const lyricsText = (packLyrics?.value || lyrics?.value || "").trim();
+    const entries = [];
+    const enc = new TextEncoder();
+    const meta = {
+      title: t,
+      style: styleText,
+      lyrics: lyricsText,
+      created_at: new Date().toISOString(),
+      source: "kirillovec.ru/studio",
+      note: "Локальный экспорт проекта AI Studio. Файлы не отправлялись на сервер."
+    };
+    entries.push({ name: "metadata.json", bytes: enc.encode(JSON.stringify(meta, null, 2)) });
+    if (styleText) entries.push({ name: "style.txt", bytes: enc.encode(styleText) });
+    if (lyricsText) entries.push({ name: "lyrics.txt", bytes: enc.encode(lyricsText) });
+    const pack = [
+      "KIRILLOVEC AI STUDIO · PROJECT PACK",
+      "",
+      "Title: " + t,
+      "",
+      "=== STYLE ===",
+      styleText || "(пусто)",
+      "",
+      "=== LYRICS ===",
+      lyricsText || "(пусто)",
+      "",
+      "Собрано локально на kirillovec.ru/studio"
+    ].join("\n");
+    entries.push({ name: "project-pack.txt", bytes: enc.encode(pack) });
+    const subtitleFiles = window.KirillovecSunoTools?.getSubtitleFiles?.();
+    if (subtitleFiles?.lrc) entries.push({ name: "subtitles/" + safe(t) + ".lrc", bytes: enc.encode(subtitleFiles.lrc) });
+    if (subtitleFiles?.srt) entries.push({ name: "subtitles/" + safe(t) + ".srt", bytes: enc.encode(subtitleFiles.srt) });
+    const coverFile = $("#suno-cover-editor-file")?.files?.[0];
+    if (coverFile) {
+      entries.push({ name: "cover/" + safe(coverFile.name), bytes: await coverFile.arrayBuffer() });
+    }
+    if (entries.length <= 1 && !styleText && !lyricsText) {
+      return notify("Сначала заполни Style или Lyrics в конструкторе");
+    }
+    const button = $("#export-project-zip");
+    if (button) { button.disabled = true; button.textContent = "Собираю ZIP…"; }
+    try {
+      download(zip(entries), safe(t) + "-project.zip");
+      notify("Проект ZIP собран локально");
+    } catch (e) {
+      notify(e.message || "Не удалось собрать ZIP");
+    } finally {
+      if (button) { button.disabled = false; button.textContent = "Проект ZIP"; }
+    }
   });
 })();
