@@ -1,54 +1,45 @@
 name: restore-studio
+
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/restore-studio.yml'
+
 jobs:
   restore:
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Restore studio and audio from good commit
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Restore files from good commit
         run: |
-          set -e
-          git checkout 5cefe9603d1fa411e4a7ff431a99514c551ed8dd -- studio/index.html "творчество/аудио/index.html"
-          python3 << 'PY'
+          set -eux
+          git checkout 5cefe9603d1fa411e4a7ff431a99514c551ed8dd -- studio/index.html
+          # audio path with Cyrillic
+          git checkout 5cefe9603d1fa411e4a7ff431a99514c551ed8dd -- "творчество/аудио/index.html" || git checkout 5cefe9603d1fa411e4a7ff431a99514c551ed8dd -- $(git ls-tree -r --name-only 5cefe9603d1fa411e4a7ff431a99514c551ed8dd | grep 'аудио/index.html')
+          python3 -c "
           from pathlib import Path
           p = Path('studio/index.html')
-          s = p.read_text()
+          s = p.read_text(encoding='utf-8')
           old = '@media(max-width:720px){.side,.main,.right{padding:12px}.layout{display:flex;flex-direction:column}.main{padding-top:8px}.modes button{flex:1}.result-stage{min-height:220px}.panel{padding:14px}}'
-          new = '''@media(max-width:720px){
-.side,.main,.right{padding:12px}
-.layout{display:flex;flex-direction:column}
-.main{padding-top:8px;order:1}
-.side{order:0}
-.right{order:2}
-.modes button{flex:1;min-height:42px}
-.result-stage{min-height:200px}
-.panel{padding:14px}
-.generate{position:sticky;bottom:12px;z-index:15;box-shadow:0 8px 28px rgba(0,0,0,.45);font-size:16px;padding:15px 16px}
-.action-row button{min-height:40px}
-.topbar{padding:10px 12px}
-#account-chip{padding:7px 10px;font-size:12px}
-.auth-banner{margin-bottom:12px}
-}'''
+          new = '''@media(max-width:720px){\n.side,.main,.right{padding:12px}\n.layout{display:flex;flex-direction:column}\n.main{padding-top:8px;order:1}\n.side{order:0}\n.right{order:2}\n.modes button{flex:1;min-height:42px}\n.result-stage{min-height:200px}\n.panel{padding:14px}\n.generate{position:sticky;bottom:12px;z-index:15;box-shadow:0 8px 28px rgba(0,0,0,.45);font-size:16px;padding:15px 16px}\n.action-row button{min-height:40px}\n.topbar{padding:10px 12px}\n#account-chip{padding:7px 10px;font-size:12px}\n.auth-banner{margin-bottom:12px}\n}'''
           if old in s:
-            s = s.replace(old, new)
-          old_e = '<div class="action-row"><button type="button" id="save-project">Сохранить текущий проект</button><button type="button" id="export-projects">Экспорт JSON</button><button type="button" id="import-projects">Импорт JSON</button><input id="import-projects-file" type="file" accept=".json,application/json" hidden></div>'
-          new_e = '<div class="action-row"><button type="button" id="save-project">Сохранить текущий проект</button><button type="button" id="export-projects">Экспорт JSON</button><button type="button" id="export-project-zip">Проект ZIP</button><button type="button" id="import-projects">Импорт JSON</button><input id="import-projects-file" type="file" accept=".json,application/json" hidden></div>'
+              s = s.replace(old, new)
+          old_e = '<div class=\"action-row\"><button type=\"button\" id=\"save-project\">Сохранить текущий проект</button><button type=\"button\" id=\"export-projects\">Экспорт JSON</button><button type=\"button\" id=\"import-projects\">Импорт JSON</button><input id=\"import-projects-file\" type=\"file\" accept=\".json,application/json\" hidden></div>'
+          new_e = '<div class=\"action-row\"><button type=\"button\" id=\"save-project\">Сохранить текущий проект</button><button type=\"button\" id=\"export-projects\">Экспорт JSON</button><button type=\"button\" id=\"export-project-zip\">Проект ZIP</button><button type=\"button\" id=\"import-projects\">Импорт JSON</button><input id=\"import-projects-file\" type=\"file\" accept=\".json,application/json\" hidden></div>'
           if old_e in s:
-            s = s.replace(old_e, new_e)
+              s = s.replace(old_e, new_e)
           s = s.replace('Проекты сохраняются локально в браузере. Не очищай данные сайта, если хочешь сохранить локальную библиотеку.', 'Проекты сохраняются локально в браузере. «Проект ZIP» собирает Style, Lyrics, LRC/SRT и метаданные текущего аудио-проекта в один архив без сервера.')
-          p.write_text(s)
-          print('studio patched', p.stat().st_size)
-          PY
+          p.write_text(s, encoding='utf-8')
+          print('studio size', p.stat().st_size)
+          "
           git config user.name "kirillovec"
           git config user.email "296966519+kirillovec@users.noreply.github.com"
-          git add studio/index.html "творчество/аудио/index.html"
-          git commit -m "Restore full studio + audio from 5cefe96 (mobile sticky, project ZIP button)" || echo "nothing to commit"
-          git push
+          git add -A
+          git status
+          git commit -m "Restore full studio + audio from 5cefe96 (mobile sticky, project ZIP)" || echo "no changes"
+          git push origin HEAD:main
