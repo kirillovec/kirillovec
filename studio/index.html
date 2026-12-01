@@ -1,3 +1,164 @@
 <!doctype html>
 <html lang="ru">
-<head><meta charset="utf-8"><title>AI Studio — restoring…</title><meta http-equiv="refresh" content="5;url=/"></head><body style="background:#0b0b0d;color:#e8e6ef;font-family:system-ui;padding:40px"><h1>Восстановление Studio…</h1><p>Страница временно обновляется. Через несколько секунд обновится автоматически.</p><p><a href="/" style="color:#c9a7ff">На главную</a></p></body></html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0d">
+<title>AI Creative Studio — kirillovec | Аудио, изображения, видео, тексты</title>
+<meta name="description" content="kirillovec AI Creative Studio: музыка под Suno, генерация изображений, видео и тексты.">
+<link rel="canonical" href="https://kirillovec.ru/studio/">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0d;--panel:#121216;--line:#292930;--muted:#92929e;--text:#e8e6ef;--accent:#c9a7ff;--accent2:#7c5cff}
+*{box-sizing:border-box}
+body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+a{color:var(--accent)}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,11,13,.92);backdrop-filter:blur(10px);z-index:20}
+.crumb{font-size:13px;color:var(--muted)}
+.crumb b{color:var(--text)}
+.layout{display:grid;grid-template-columns:280px 1fr 320px;min-height:calc(100vh - 56px)}
+@media(max-width:1100px){.layout{display:flex;flex-direction:column}.side{display:contents;padding:0;border:0}.side>.panel:first-child{order:0;margin:12px 12px 0}.main{order:1}.side>.panel:not(:first-child){order:2;margin-left:12px;margin-right:12px}.right{order:3;border:0}}
+.side,.main,.right{padding:18px}
+.side{border-right:1px solid var(--line)}
+.right{border-left:1px solid var(--line)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.panel h2{margin:0 0 10px;font-size:14px;letter-spacing:.02em;color:#d6d2de}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.modes button{appearance:none;border:1px solid var(--line);background:#16161c;color:var(--muted);border-radius:999px;padding:8px 12px;font-size:13px;cursor:pointer}
+.modes button.active{background:#211c2e;border-color:#4a3f5c;color:#e6d8ff}
+.prompt-box textarea{width:100%;min-height:120px;resize:vertical;border-radius:12px;border:1px solid var(--line);background:#0f0f13;color:var(--text);padding:12px;font:inherit}
+.prompt-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.presets button{border:1px solid var(--line);background:#15151b;color:#c7c3d1;border-radius:10px;padding:8px 10px;font-size:12px;cursor:pointer}
+.upload{display:block;border:1px dashed #3a3a46;border-radius:12px;padding:14px;text-align:center;color:var(--muted);cursor:pointer;margin-top:10px}
+.upload strong{display:block;color:#d8d4e0;margin-bottom:4px}.upload:focus-within{outline:2px solid #8064ad;outline-offset:3px}
+#file-preview{display:none;align-items:center;gap:10px;margin-top:10px}
+#file-thumb{width:48px;height:48px;object-fit:cover;border-radius:10px}
+.generate{display:block;width:100%;margin-top:14px;border:0;border-radius:12px;padding:14px 16px;font-weight:700;font-size:15px;background:linear-gradient(135deg,#7c5cff,#c9a7ff);color:#120f1a;cursor:pointer}
+.generate:disabled{opacity:.55;cursor:wait}
+.result-stage{min-height:280px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:16px;background:#0e0e12;padding:16px}
+.empty{text-align:center;color:var(--muted)}
+.empty h3{margin:0 0 6px;color:#d8d4e0}
+.history-list{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto}
+.history-item{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;border:1px solid transparent;cursor:pointer}
+.history-item:hover{border-color:var(--line);background:#14141a}
+.history-thumb{width:38px;height:38px;border-radius:8px;background:#1a1a22;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.history-empty{color:var(--muted);font-size:13px;padding:8px}
+.project-list{display:flex;flex-direction:column;gap:9px;max-height:420px;overflow:auto}
+.project-item{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:11px;background:#101015}
+.project-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+.project-info strong{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.project-info span{font-size:10px;color:var(--muted)}
+.project-actions{display:flex;gap:7px}
+.project-actions button{border:1px solid var(--line);background:#191820;color:#ded6ed;border-radius:8px;padding:6px 9px;font-size:11px;cursor:pointer}
+.project-actions button:first-child{border-color:#4a3f5c;color:#e6d8ff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1px solid var(--line);background:#15151b;color:#c7c3d1;border-radius:999px;padding:6px 10px;font-size:12px;cursor:pointer}
+.chip.active{border-color:#6b4fd6;background:#221b35;color:#e6d8ff}
+.style-out{min-height:56px;border:1px solid var(--line);border-radius:12px;padding:10px;background:#0f0f13;color:#d8d4e0;font-size:13px}
+.lyrics-box textarea{width:100%;min-height:140px;border-radius:12px;border:1px solid var(--line);background:#0f0f13;color:var(--text);padding:12px;font:inherit}
+.auth-banner{display:none;margin:0 0 18px;padding:12px 14px;border-radius:12px;border:1px solid #3a3228;background:linear-gradient(135deg,#1a1620,#15131a);font-size:13px;color:#d8cfc0;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.auth-banner strong{color:#f0e6d8}
+.auth-banner a{color:#c4a77d;font-weight:700}
+.auth-banner.logged{border-color:#2a3a2a;background:#121a14;color:#c8d8c4}
+#account-chip.user{border-color:#4a3f5c;color:#e6d8ff;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.disclaimer{font-size:12px;color:var(--muted);margin-top:10px}
+.field{width:100%;border:1px solid var(--line);background:#0f0f13;color:var(--text);padding:11px 12px;border-radius:10px;font:inherit}
+.workspace textarea{width:100%;min-height:130px;resize:vertical;border-radius:12px;border:1px solid var(--line);background:#0f0f13;color:var(--text);padding:12px;font:inherit}
+.action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.action-row button,.soft-button{border:1px solid var(--line);background:#191820;color:#ded6ed;border-radius:10px;padding:9px 12px;cursor:pointer;font:inherit;font-size:12px}.action-row button:disabled,.soft-button:disabled{opacity:.45;cursor:not-allowed}
+#video-panel,#text-panel{display:none}
+body.mode-video #image-panel,body.mode-video #audio-panel,body.mode-video #text-panel{display:none}
+body.mode-video #video-panel{display:block}
+body.mode-text #image-panel,body.mode-text #audio-panel,body.mode-text #video-panel{display:none}
+body.mode-text #text-panel{display:block}
+body.mode-audio #video-panel,body.mode-audio #text-panel{display:none}
+body.mode-image #audio-panel,body.mode-image #video-panel,body.mode-image #text-panel{display:none}
+.mode-note{font-size:12px;color:var(--muted);line-height:1.55}
+.provider-links{display:flex;gap:8px;flex-wrap:wrap}.provider-links a{border:1px solid var(--line);padding:8px 11px;border-radius:9px;text-decoration:none;font-size:12px;color:#d8c9f5}
+@media(max-width:720px){
+.side,.main,.right{padding:12px}
+.layout{display:flex;flex-direction:column}
+.main{padding-top:8px;order:1}
+.side{order:0}
+.right{order:2}
+.modes button{flex:1;min-height:42px}
+.result-stage{min-height:200px}
+.panel{padding:14px}
+.generate{position:sticky;bottom:12px;z-index:15;box-shadow:0 8px 28px rgba(0,0,0,.45);font-size:16px;padding:15px 16px}
+.action-row button{min-height:40px}
+.topbar{padding:10px 12px}
+#account-chip{padding:7px 10px;font-size:12px}
+.auth-banner{margin-bottom:12px}
+}
+#toast{display:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c1a24;border:1px solid #3a3550;color:#efeaf8;padding:10px 14px;border-radius:12px;z-index:50;font-size:13px}
+body.mode-audio #image-panel,body.mode-audio #video-providers{display:none}
+body.mode-audio #audio-panel{display:block}
+#audio-panel{display:none}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<header class="topbar"><div class="crumb"><span><a href="/" style="text-decoration:none;color:inherit">AI Studio</a></span>　/　<b id="crumb-title">Изображения</b></div><a id="account-chip" href="/account/" style="font-size:13px;color:#c4a77d;text-decoration:none;border:1px solid #3a3228;border-radius:999px;padding:8px 12px">Войти</a></header>
+
+<div class="layout">
+<aside class="side">
+  <div class="panel">
+    <h2>Режимы</h2>
+    <div class="modes">
+      <button type="button" class="active" data-mode="audio" aria-pressed="true">Аудио</button>
+      <button type="button" data-mode="image" aria-pressed="false">Фото</button>
+      <button type="button" data-mode="video" aria-pressed="false">Видео</button>
+      <button type="button" data-mode="text" aria-pressed="false">Тексты</button>
+    </div>
+    <p id="mode-caption" style="font-size:12px;color:var(--muted);margin:0">Музыка и промпты для Suno</p>
+  </div>
+  <div class="panel">
+    <h2>История <span id="history-count" style="color:var(--muted)">0</span></h2>
+    <div class="history-list" id="history-list"><div class="history-empty">История изображений</div></div>
+    <div class="action-row"><button type="button" id="save-project">Сохранить текущий проект</button><button type="button" id="export-projects">Экспорт JSON</button><button type="button" id="export-project-zip">Проект ZIP</button><button type="button" id="import-projects">Импорт JSON</button><input id="import-projects-file" type="file" accept=".json,application/json" hidden></div>
+    <p class="mode-note">Проекты сохраняются локально в браузере. «Проект ZIP» собирает Style, Lyrics, LRC/SRT и метаданные текущего аудио-проекта в один архив без сервера.</p>
+  </div>
+  <div class="panel">
+    <h2>Мои проекты <span id="project-count" style="color:var(--muted)">0</span></h2>
+    <div class="project-list" id="project-list"><div class="history-empty">Сохраняй аудио, фото, видео и текстовые проекты</div></div>
+    <p class="mode-note">Открывай сохранённые черновики, продолжай работу или удаляй ненужные. Библиотека хранится в этом браузере.</p>
+  </div>
+</aside>
+
+<main class="main">
+<div class="panel" role="note" style="margin-bottom:14px;border-color:#59462c;background:#17140f;color:#e8dcc7">
+  <strong style="color:#f1d8a8">Доступность из России</strong>
+  <p class="mode-note" style="margin:6px 0 0;color:#d6c9b4">Сам сайт, конструкторы промптов, проекты и скачивание файлов рассчитаны на работу без VPN. Для генерации через отдельные зарубежные платформы или основной API из РФ может потребоваться сменить сетевую локацию — включить VPN и выбрать регион, где сервис доступен. Если не используешь VPN, попробуй российские альтернативы ниже. Доступность зависит от оператора и правил сервиса.</p>
+</div>
+
+<div class="auth-banner" id="auth-banner" style="display:none">
+  <div id="auth-banner-text"><strong>Гостевой режим.</strong> Регистрация сохраняет историю и поднимает лимиты.</div>
+  <a href="/account/" id="auth-banner-cta">Создать аккаунт →</a>
+</div>
+
+<p style="padding:20px;color:var(--muted)">Полный интерфейс Studio загружается из app.js. Если видишь это сообщение дольше 2 секунд — обнови страницу (Ctrl+Shift+R).</p>
+
+</main>
+
+<aside class="right">
+  <div class="panel">
+    <h2>Подсказки</h2>
+    <p style="font-size:13px;color:var(--muted);margin:0">Изображения обрабатываются через подключённую модель. Ручной режим Suno не требует API-ключа.</p>
+  </div>
+  <div class="panel" aria-live="polite">
+    <h2>Состояние студии</h2>
+    <div id="api-status" class="mode-note">Проверяем подключение к API…</div>
+    <div id="model-status" class="mode-note" style="margin-top:8px">Проверка доступности моделей…</div>
+    <div id="usage-status" class="mode-note" style="margin-top:8px"></div>
+    <button type="button" id="refresh-status" class="soft-button" style="margin-top:10px">Обновить статус</button>
+  </div>
+</aside>
+</div>
+
+<div id="toast"></div>
+<script src="suno-tools.js"></script>
+<script src="suno-pro-tools.js"></script>
+<script src="app.js"></script>
+<script src="auth-banner.js"></script>
+<script src="limit-banner.js"></script>
+</body>
+</html>
