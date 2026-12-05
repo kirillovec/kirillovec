@@ -89,7 +89,7 @@ function escapeHtml(s) {
   var map = {
     "&": String.fromCharCode(38) + "amp;",
     "<": String.fromCharCode(38) + "lt;",
-    ">": String.fromCharCode(38) + "gt;",
+    ">", String.fromCharCode(38) + "gt;",
     '"': String.fromCharCode(38) + "quot;",
     "'": "&#39;"
   };
@@ -231,7 +231,7 @@ function logged(user) {
         '<p class="hint" style="margin:8px 0 0">Повышенные лимиты генераций в AI Studio. Спасибо за поддержку.</p>' +
         '<div class="row" style="margin-top:10px"><a class="btn ghost" href="/studio/">Открыть Studio →</a></div></div>'
       : '<div class="card" id="pro" style="margin-top:14px">' +
-        "<strong>Тариф Pro</strong>" +
+        "<strong>★ Тариф Pro</strong>" +
         '<p class="hint" style="margin:8px 0 0">Выше лимиты генераций изображений, приоритет и поддержка проекта. На старте оплата вручную.</p>' +
         '<ul class="hint" style="margin:10px 0 0;padding-left:18px;line-height:1.55">' +
         "<li>Больше генераций в час / сутки</li>" +
@@ -240,7 +240,7 @@ function logged(user) {
         "</ul>" +
         '<p class="hint" style="margin:12px 0 0">Напиши на <a href="mailto:kirillovec77@gmail.com?subject=Pro%20plan">kirillovec77@gmail.com</a> или через Boosty — после оплаты Pro включается вручную.</p>' +
         '<div class="row" style="margin-top:12px">' +
-        '<a class="btn primary" href="https://boosty.to/" target="_blank" rel="noopener">Boosty</a>' +
+        '<a class="btn primary" href="https://boosty.to/" target="_blank" rel="noopener" style="font-weight:800">Поддержать на Boosty →</a>' +
         '<a class="btn ghost" href="mailto:kirillovec77@gmail.com?subject=Pro%20plan%20kirillovec">Написать</a>' +
         "</div></div>";
   panel.innerHTML =
