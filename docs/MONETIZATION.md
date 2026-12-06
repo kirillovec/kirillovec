@@ -1,8 +1,15 @@
 # Monetization pack — деплой (рефералы + freemium)
 
-Дата: 2026-11-29  
+Дата: 2026-11-29 (обновлено 2026-12-06)  
 Сайт: kirillovec.ru  
 Репозиторий: github.com/kirillovec/kirillovec
+
+## Текущее состояние
+
+- Freemium работает: guest / free / pro с лимитами в Worker + D1.
+- Pro CTA на главной, в аккаунте и в Studio (limit-banner).
+- Оплата на старте ручная: Boosty или письмо на kirillovec77@gmail.com, затем ручная активация plan='pro'.
+- Реферальная страница с UTM и бейджами.
 
 ## 1. Рефералы
 
@@ -45,4 +52,4 @@ UPDATE users SET plan = 'pro', plan_until = datetime('now', '+30 days')
 WHERE email = 'user@example.com';
 ```
 
-Оплата на старте: Boosty / перевод + письмо на kirillovec77@gmail.com.
+Оплата на старте: Boosty / перевод + письмо на kirillovec77@gmail.com. Цена-ориентир на старте: от 299 ₽/мес.

@@ -8,12 +8,12 @@
 - [x] Браузерный редактор метаданных MP3 + обложка
 - [x] Аккаунт + freemium/Pro лимиты
 - [x] Cloudflare Worker API + D1
-- [ ] README, LICENSE, публичный roadmap (этот документ)
+- [x] README, LICENSE, публичный roadmap
+- [x] Pro CTA на главной и в аккаунте
 
 ## Ближайшие цели
 
 - [ ] Разбить `studio/app.js` на модули (audio, image, text, video, projects, utils)
-- [ ] Более заметный Pro на главной и в аккаунте
 - [ ] Простые unit/e2e тесты на критичные части (Suno-пакет, ZIP, image flow)
 - [ ] Улучшить мобильный UX (sticky CTA уже частично есть)
 - [ ] Публичные issues и обсуждение фич
