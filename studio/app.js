@@ -238,6 +238,34 @@
       mood: ["melancholic", "nostalgic", "nocturnal"],
       vocal: ["melodic rap delivery", "emotional singing hooks", "double-tracked chorus"],
       production: ["spacey reverb", "cinematic atmosphere"]
+    },
+    drill: {
+      genre: ["drill", "uk drill"],
+      instruments: ["808 bass", "dark piano", "sparse drums"],
+      mood: ["aggressive", "cold and distant", "heavy atmosphere"],
+      vocal: ["male rap vocals", "raw spoken flow"],
+      production: ["hard-hitting low end", "dark mix", "minimal arrangement"]
+    },
+    phonk: {
+      genre: ["phonk", "drift phonk"],
+      instruments: ["808 bass", "trap hi-hats", "vinyl crackle"],
+      mood: ["aggressive", "heavy atmosphere", "nocturnal"],
+      vocal: ["male rap vocals", "autotuned vocals"],
+      production: ["hard-hitting low end", "tape saturation", "dark mix"]
+    },
+    sad: {
+      genre: ["sad rap", "emo rap"],
+      instruments: ["dark piano", "atmospheric pads", "sparse drums"],
+      mood: ["melancholic", "introspective", "cold and distant"],
+      vocal: ["melodic rap delivery", "emotional singing hooks"],
+      production: ["spacey reverb", "cinematic atmosphere", "minimal arrangement"]
+    },
+    lofi: {
+      genre: ["lo-fi hip hop"],
+      instruments: ["vinyl crackle", "dark piano", "sparse drums", "guitar sample"],
+      mood: ["nostalgic", "nocturnal", "introspective"],
+      vocal: ["male rap vocals", "raw spoken flow"],
+      production: ["tape saturation", "minimal arrangement", "spacey reverb"]
     }
   };
 
