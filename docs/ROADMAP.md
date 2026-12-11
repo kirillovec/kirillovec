@@ -11,7 +11,7 @@
 - [x] README, LICENSE, публичный roadmap
 - [x] Pro CTA на главной и в аккаунте
 - [x] Free vs Pro сравнение на главной (2026-12-07)
-- [x] Страница пакетов промптов /packs/ + новые пресеты Style Builder (Drill, Phonk, Sad, Lo-fi) (2026-12-09)
+- [x] Страница пакетов промптов /packs/ + новые пресеты Style Builder (Drill, Phonk, Sad, Lo-fi, Cloud Rap) (2026-12-11)
 
 ## Ближайшие цели
 
@@ -19,7 +19,7 @@
 - [ ] Простые unit/e2e тесты на критичные части (Suno-пакет, ZIP, image flow)
 - [ ] Улучшить мобильный UX (sticky CTA уже частично есть)
 - [ ] Публичные issues и обсуждение фич
-- [x] Больше пресетов для Suno Style Builder (частично: Drill, Phonk, Sad, Lo-fi добавлены)
+- [x] Больше пресетов для Suno Style Builder (частично: Drill, Phonk, Sad, Lo-fi, Cloud Rap добавлены)
 - [ ] Ещё пресеты и готовые пакеты
 
 ## Среднесрочные

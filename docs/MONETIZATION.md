@@ -1,6 +1,6 @@
 # Monetization pack — деплой (рефералы + freemium)
 
-Дата: 2026-12-10 (обновлено)  
+Дата: 2026-12-11 (обновлено)  
 Сайт: kirillovec.ru  
 Репозиторий: github.com/kirillovec/kirillovec
 
@@ -9,9 +9,9 @@
 - Freemium работает: guest / free / pro с лимитами в Worker + D1.
 - Pro CTA на главной, в аккаунте и в Studio (limit-banner). Тексты усилены под конверсию (акцент на обложки релизов, 4× лимит, приоритет).
 - На главной сравнение Free vs Pro с ценой и CTA.
-- Оплата на старте ручная: Boosty или письмо на kirillovec77@gmail.com, затем ручная активация plan='pro'.
+- Оплата на старте ручная: письмо на kirillovec77@gmail.com (приоритет) или Boosty, затем ручная активация plan='pro'.
 - Реферальная страница с UTM и бейджами.
-- Страница /packs/ расширена до 5 пакетов (lo-fi, Drill, Melodic, Phonk, Sad/Emo) + усиленный CTA на Pro и Boosty.
+- Страница /packs/ расширена до 6 пакетов (lo-fi, Drill, Melodic, Phonk, Sad/Emo, Cloud Rap/Trap) + CTA на Pro через email.
 
 ## 1. Рефералы
 
@@ -54,10 +54,10 @@ UPDATE users SET plan = 'pro', plan_until = datetime('now', '+30 days')
 WHERE email = 'user@example.com';
 ```
 
-Оплата на старте: Boosty / перевод + письмо на kirillovec77@gmail.com. Цена-ориентир на старте: от 299 ₽/мес.
+Оплата на старте: письмо на kirillovec77@gmail.com (основной способ) или Boosty. Цена-ориентир на старте: от 299 ₽/мес.
 
 ## Ближайшие шаги по монетизации
 
 - Автоматизация оплаты (Boosty webhook / ЮKassa).
 - Больше пресетов и шаблонов в Style Builder.
-- Цифровые продукты (готовые пакеты промптов / пресеты). Страница /packs/ с бесплатными примерами и CTA на Pro расширена (5 пакетов).
+- Цифровые продукты (готовые пакеты промптов / пресеты). Страница /packs/ с бесплатными примерами и CTA на Pro расширена (6 пакетов).
