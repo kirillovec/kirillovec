@@ -1,6 +1,6 @@
 # Monetization pack — деплой (рефералы + freemium)
 
-Дата: 2026-12-11 (обновлено)  
+Дата: 2026-12-12 (обновлено)  
 Сайт: kirillovec.ru  
 Репозиторий: github.com/kirillovec/kirillovec
 
@@ -11,7 +11,7 @@
 - На главной сравнение Free vs Pro с ценой и CTA.
 - Оплата на старте ручная: письмо на kirillovec77@gmail.com (приоритет) или Boosty, затем ручная активация plan='pro'.
 - Реферальная страница с UTM и бейджами.
-- Страница /packs/ расширена до 6 пакетов (lo-fi, Drill, Melodic, Phonk, Sad/Emo, Cloud Rap/Trap) + CTA на Pro через email.
+- Страница /packs/ расширена до 7 пакетов (lo-fi, Drill, Melodic, Phonk, Sad/Emo, Cloud Rap/Trap, Underground Smoke) + CTA на Pro через email.
 
 ## 1. Рефералы
 
@@ -60,4 +60,4 @@ WHERE email = 'user@example.com';
 
 - Автоматизация оплаты (Boosty webhook / ЮKassa).
 - Больше пресетов и шаблонов в Style Builder.
-- Цифровые продукты (готовые пакеты промптов / пресеты). Страница /packs/ с бесплатными примерами и CTA на Pro расширена (6 пакетов).
+- Цифровые продукты (готовые пакеты промптов / пресеты). Страница /packs/ с бесплатными примерами и CTA на Pro расширена (7 пакетов).
