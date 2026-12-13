@@ -11,7 +11,7 @@
 - [x] README, LICENSE, публичный roadmap
 - [x] Pro CTA на главной и в аккаунте
 - [x] Free vs Pro сравнение на главной (2026-12-07)
-- [x] Страница пакетов промптов /packs/ + новые пресеты Style Builder (Drill, Phonk, Sad, Lo-fi, Cloud Rap, Underground Smoke) (2026-12-12)
+- [x] Страница пакетов промптов /packs/ + новые пресеты Style Builder (Drill, Phonk, Sad, Lo-fi, Cloud Rap, Underground Smoke, +1) (2026-12-13)
 
 ## Ближайшие цели
 
