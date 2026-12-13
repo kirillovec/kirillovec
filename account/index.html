@@ -90,7 +90,7 @@ function escapeHtml(s) {
   var map = {
     "&": String.fromCharCode(38) + "amp;",
     "<": String.fromCharCode(38) + "lt;",
-    ">", String.fromCharCode(38) + "gt;",
+    ">": String.fromCharCode(38) + "gt;",
     '"': String.fromCharCode(38) + "quot;",
     "'": "&#39;"
   };
@@ -99,6 +99,19 @@ function escapeHtml(s) {
 
 function escapeAttr(s) {
   return escapeHtml(s);
+}
+
+function authChoice() {
+  panel.innerHTML =
+    '<div class="card">' +
+    '<h2 style="font-size:20px;margin:0 0 8px">Добро пожаловать</h2>' +
+    '<p class="hint" style="margin:0 0 16px">Войди в существующий аккаунт или создай новый, чтобы сохранять генерации и пользоваться историей.</p>' +
+    '<div class="row" style="margin-top:0">' +
+    '<button class="primary" type="button" id="choose-login">Войти</button>' +
+    '<button class="ghost" type="button" id="choose-register">Зарегистрироваться</button>' +
+    '</div></div>';
+  document.getElementById("choose-login").onclick = () => loginForm("login");
+  document.getElementById("choose-register").onclick = () => loginForm("register");
 }
 
 function loginForm(mode) {
@@ -356,7 +369,7 @@ function logged(user) {
   } catch (e) {
     say("API сейчас недоступен.", "err");
   }
-  loginForm("login");
+  authChoice();
 })();
 </script>
 </body>
