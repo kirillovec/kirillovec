@@ -50,13 +50,13 @@
           cta.href = "/account/";
         }
       } else {
-        if (remaining != null && remaining <= 2) banner.classList.add("warn");
+        if (remaining != null && remaining <= 3) banner.classList.add("warn");
         text.innerHTML =
           "<strong>Free</strong> · осталось: " +
           (remaining != null ? remaining : "—") +
           " / " +
           (max || 20) +
-          " в час. Pro — выше лимит.";
+          " в час. <strong>Pro</strong> — 4× лимит и приоритет для обложек.";
         if (cta) {
           cta.style.display = "";
           cta.textContent = "Перейти на Pro →";
