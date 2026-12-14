@@ -1,6 +1,6 @@
 # Monetization pack — деплой (рефералы + freemium)
 
-Дата: 2026-12-13 (P0 реализован в UI/docs)  
+Дата: 2026-12-14 (добавлен 9-й бесплатный пакет)  
 Сайт: kirillovec.ru  
 Репозиторий: github.com/kirillovec/kirillovec
 
@@ -9,7 +9,7 @@
 - Freemium: guest / free / pro, лимиты в Worker + D1.
 - Pro CTA: главная, аккаунт, Studio limit-banner.
 - **Страница продуктов:** `/products/` — Pro + 2 платных пакета + лид-магнит.
-- **Бесплатные пакеты:** `/packs/` (8 шт).
+- **Бесплатные пакеты:** `/packs/` (9 шт., добавлен Night Drive).
 - Оплата: ручная (email / Boosty). Автооплата — см. `docs/PAYMENT-SETUP.md`.
 - Рефералы: `/referrals/`.
 
