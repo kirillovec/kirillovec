@@ -16,7 +16,7 @@ a{color:var(--accent)}
 .crumb{font-size:13px;color:var(--muted)}
 .crumb b{color:var(--text)}
 .layout{display:grid;grid-template-columns:280px 1fr 320px;min-height:calc(100vh - 56px)}
-@media(max-width:1100px){.layout{display:flex;flex-direction:column}.side{display:contents;padding:0;border:0}.side>.panel:first-child{order:0;margin:12px 12px 0}.main{order:1}.side>.panel:not(:first-child){order:2;margin-left:12px;margin-right:12px}.right{order:3;border:0}}
+@media(max-width:1100px){.layout{grid-template-columns:1fr}}
 .side,.main,.right{padding:18px}
 .side{border-right:1px solid var(--line)}
 .right{border-left:1px solid var(--line)}
@@ -30,7 +30,7 @@ a{color:var(--accent)}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .presets button{border:1px solid var(--line);background:#15151b;color:#c7c3d1;border-radius:10px;padding:8px 10px;font-size:12px;cursor:pointer}
 .upload{display:block;border:1px dashed #3a3a46;border-radius:12px;padding:14px;text-align:center;color:var(--muted);cursor:pointer;margin-top:10px}
-.upload strong{display:block;color:#d8d4e0;margin-bottom:4px}.upload:focus-within{outline:2px solid #8064ad;outline-offset:3px}
+.upload strong{display:block;color:#d8d4e0;margin-bottom:4px}
 #file-preview{display:none;align-items:center;gap:10px;margin-top:10px}
 #file-thumb{width:48px;height:48px;object-fit:cover;border-radius:10px}
 .generate{display:block;width:100%;margin-top:14px;border:0;border-radius:12px;padding:14px 16px;font-weight:700;font-size:15px;background:linear-gradient(135deg,#7c5cff,#c9a7ff);color:#120f1a;cursor:pointer}
@@ -74,21 +74,7 @@ body.mode-audio #video-panel,body.mode-audio #text-panel{display:none}
 body.mode-image #audio-panel,body.mode-image #video-panel,body.mode-image #text-panel{display:none}
 .mode-note{font-size:12px;color:var(--muted);line-height:1.55}
 .provider-links{display:flex;gap:8px;flex-wrap:wrap}.provider-links a{border:1px solid var(--line);padding:8px 11px;border-radius:9px;text-decoration:none;font-size:12px;color:#d8c9f5}
-@media(max-width:720px){
-.side,.main,.right{padding:12px}
-.layout{display:flex;flex-direction:column}
-.main{padding-top:8px;order:1}
-.side{order:0}
-.right{order:2}
-.modes button{flex:1;min-height:42px}
-.result-stage{min-height:200px}
-.panel{padding:14px}
-.generate{position:sticky;bottom:12px;z-index:15;box-shadow:0 8px 28px rgba(0,0,0,.45);font-size:16px;padding:15px 16px}
-.action-row button{min-height:40px}
-.topbar{padding:10px 12px}
-#account-chip{padding:7px 10px;font-size:12px}
-.auth-banner{margin-bottom:12px}
-}
+@media(max-width:720px){.side,.main,.right{padding:12px}.layout{display:block}.side{border-right:0;border-bottom:1px solid var(--line)}.modes button{flex:1}.result-stage{min-height:220px}}
 #toast{display:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c1a24;border:1px solid #3a3550;color:#efeaf8;padding:10px 14px;border-radius:12px;z-index:50;font-size:13px}
 body.mode-audio #image-panel,body.mode-audio #video-providers{display:none}
 body.mode-audio #audio-panel{display:block}
@@ -114,8 +100,8 @@ body.mode-audio #audio-panel{display:block}
   <div class="panel">
     <h2>История <span id="history-count" style="color:var(--muted)">0</span></h2>
     <div class="history-list" id="history-list"><div class="history-empty">История изображений</div></div>
-    <div class="action-row"><button type="button" id="save-project">Сохранить текущий проект</button><button type="button" id="export-projects">Экспорт JSON</button><button type="button" id="export-project-zip">Проект ZIP</button><button type="button" id="import-projects">Импорт JSON</button><input id="import-projects-file" type="file" accept=".json,application/json" hidden></div>
-    <p class="mode-note">Проекты сохраняются локально в браузере. «Проект ZIP» собирает Style, Lyrics, LRC/SRT и метаданные текущего аудио-проекта в один архив без сервера.</p>
+    <div class="action-row"><button type="button" id="save-project">Сохранить текущий проект</button><button type="button" id="export-projects">Экспорт проектов JSON</button></div>
+    <p class="mode-note">Проекты сохраняются локально в браузере. Не очищай данные сайта, если хочешь сохранить локальную библиотеку.</p>
   </div>
   <div class="panel">
     <h2>Мои проекты <span id="project-count" style="color:var(--muted)">0</span></h2>
@@ -125,11 +111,6 @@ body.mode-audio #audio-panel{display:block}
 </aside>
 
 <main class="main">
-<div class="panel" role="note" style="margin-bottom:14px;border-color:#59462c;background:#17140f;color:#e8dcc7">
-  <strong style="color:#f1d8a8">Доступность из России</strong>
-  <p class="mode-note" style="margin:6px 0 0;color:#d6c9b4">Сам сайт, конструкторы промптов, проекты и скачивание файлов рассчитаны на работу без VPN. Для генерации через отдельные зарубежные платформы или основной API из РФ может потребоваться сменить сетевую локацию — включить VPN и выбери доступную локацию. Если не используешь VPN, попробуй российские альтернативы ниже. Доступность зависит от оператора и правил сервиса.</p>
-</div>
-
 <div class="auth-banner" id="auth-banner" style="display:none">
   <div id="auth-banner-text"><strong>Гостевой режим.</strong> Регистрация сохраняет историю и поднимает лимиты.</div>
   <a href="/account/" id="auth-banner-cta">Создать аккаунт →</a>
@@ -139,7 +120,7 @@ body.mode-audio #audio-panel{display:block}
   <div class="panel prompt-box">
     <h2>Промпт</h2>
     <textarea id="prompt" placeholder="Опиши обложку, кадр или атмосферу..." maxlength="2000"></textarea>
-    <div class="prompt-meta"><span id="prompt-count">0 / 2000</span><span>FLUX · API generation / local prompt tools</span></div>
+    <div class="prompt-meta"><span id="prompt-count">0 / 2000</span><span>FLUX · Workers AI · reference edit</span></div>
     <div class="presets">
       <button type="button" data-prompt="music">Album cover</button>
       <button type="button" data-prompt="cover">НИЗКО</button>
@@ -148,24 +129,12 @@ body.mode-audio #audio-panel{display:block}
       <button type="button" data-prompt="low">Low angle</button>
       <button type="button" data-prompt="cinematic">Cinematic</button>
       <button type="button" data-prompt="portrait">Portrait</button>
-      <button type="button" data-prompt="restore">Photo restore</button>
-      <button type="button" data-prompt="product">Product photo</button>
-      <button type="button" data-prompt="character">Character</button>
-      <button type="button" data-prompt="upscale">Upscale</button>
-      <button type="button" data-prompt="bgremove">BG Remove</button>
-      <button type="button" data-prompt="outpaint">Outpaint</button>
-      <button type="button" data-prompt="facefix">Face Fix</button>
-      <button type="button" data-prompt="styletransfer">Style Transfer</button>
     </div>
-    <label class="mode-note" for="negative-prompt" style="display:block;margin-top:12px">Negative prompt (что не нужно)</label>
-    <textarea id="negative-prompt" class="field" style="min-height:56px;margin-top:4px" placeholder="blurry, deformed, extra fingers, text, watermark, low quality..." maxlength="500"></textarea>
     <label class="upload" for="file-input"><strong>JPG / PNG / WEBP · до 4 МБ</strong>
-<input id="file-input" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Выбрать исходное изображение" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0,0,0,0)">
-<span>Нажми, чтобы выбрать фото для генерации или редактирования (FLUX). Character / Face Fix / Upscale / BG Remove — для работы с референсом.</span></label>
+<input id="file-input" type="file" accept="image/*" hidden>
+<span>Опционально: генерация и редактирование по референсу (FLUX.2 Klein)</span></label>
     <div id="file-preview"><img id="file-thumb" alt=""><div><div id="file-name"></div><div id="file-size" style="font-size:12px;color:var(--muted)"></div></div><button type="button" id="remove-file" style="margin-left:auto;border:0;background:transparent;color:var(--muted);cursor:pointer">×</button></div>
-    <div class="action-row"><button type="button" id="copy-image-prompt">Копировать промпт</button><button type="button" id="download-image-prompt">Скачать промпт TXT</button></div>
     <button type="button" class="generate" id="generate">✦ Создать изображение</button>
-    <div class="panel" style="margin-top:12px"><h2>Резервная генерация из России</h2><p class="mode-note">Если основной API недоступен из вашей сети, скопируй промпт и продолжи в российском сервисе. Вход может потребовать Яндекс ID или Сбер ID.</p><div class="provider-links"><a href="https://giga.chat/" target="_blank" rel="noopener">GigaChat / Kandinsky ↗</a><a href="https://shedevrum.ai/" target="_blank" rel="noopener">Шедеврум ↗</a></div></div>
   </div>
   <div class="panel">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">Результат</h2><span id="result-status" style="font-size:12px;color:var(--muted)">—</span></div>
@@ -173,30 +142,138 @@ body.mode-audio #audio-panel{display:block}
   </div>
 </div>
 
-<!-- AUDIO PANEL KEPT AS-IS FROM ORIGINAL; truncated in this payload for safety - will fix with full file -->
-<div id="audio-panel"><!-- see full local file --></div>
-<div id="video-panel"><!-- will restore full --></div>
-<div id="text-panel"><!-- will restore full --></div>
+<div id="audio-panel">
+  <div class="panel">
+    <h2>Style builder</h2>
+    <div data-pillar="genre"><div style="font-size:12px;color:var(--muted);margin-bottom:4px">Genre</div><div class="chips">
+      <span class="chip" data-v="southern hip hop">southern hip hop</span>
+      <span class="chip" data-v="lo-fi hip hop">lo-fi hip hop</span>
+      <span class="chip" data-v="trap rap">trap rap</span>
+      <span class="chip" data-v="cloud rap">cloud rap</span>
+      <span class="chip" data-v="melodic rap">melodic rap</span>
+    </div></div>
+    <div data-pillar="instruments"><div style="font-size:12px;color:var(--muted);margin:8px 0 4px">Instruments</div><div class="chips">
+      <span class="chip" data-v="808 bass">808 bass</span>
+      <span class="chip" data-v="dark piano">dark piano</span>
+      <span class="chip" data-v="atmospheric pads">atmospheric pads</span>
+      <span class="chip" data-v="vinyl crackle">vinyl crackle</span>
+      <span class="chip" data-v="trap hi-hats">trap hi-hats</span>
+      <span class="chip" data-v="guitar sample">guitar sample</span>
+      <span class="chip" data-v="sparse drums">sparse drums</span>
+    </div></div>
+    <div data-pillar="mood"><div style="font-size:12px;color:var(--muted);margin:8px 0 4px">Mood</div><div class="chips">
+      <span class="chip" data-v="nocturnal">nocturnal</span>
+      <span class="chip" data-v="melancholic">melancholic</span>
+      <span class="chip" data-v="introspective">introspective</span>
+      <span class="chip" data-v="aggressive">aggressive</span>
+      <span class="chip" data-v="cold and distant">cold and distant</span>
+      <span class="chip" data-v="heavy atmosphere">heavy atmosphere</span>
+      <span class="chip" data-v="nostalgic">nostalgic</span>
+    </div></div>
+    <div data-pillar="vocal"><div style="font-size:12px;color:var(--muted);margin:8px 0 4px">Vocal</div><div class="chips">
+      <span class="chip" data-v="male rap vocals">male rap vocals</span>
+      <span class="chip" data-v="raw spoken flow">raw spoken flow</span>
+      <span class="chip" data-v="melodic rap delivery">melodic rap delivery</span>
+      <span class="chip" data-v="autotuned vocals">autotuned vocals</span>
+      <span class="chip" data-v="emotional singing hooks">emotional singing hooks</span>
+      <span class="chip" data-v="double-tracked chorus">double-tracked chorus</span>
+    </div></div>
+    <div data-pillar="production"><div style="font-size:12px;color:var(--muted);margin:8px 0 4px">Production</div><div class="chips">
+      <span class="chip" data-v="dark mix">dark mix</span>
+      <span class="chip" data-v="spacey reverb">spacey reverb</span>
+      <span class="chip" data-v="minimal arrangement">minimal arrangement</span>
+      <span class="chip" data-v="cinematic atmosphere">cinematic atmosphere</span>
+      <span class="chip" data-v="tape saturation">tape saturation</span>
+      <span class="chip" data-v="hard-hitting low end">hard-hitting low end</span>
+    </div></div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button type="button" data-audio-preset="nizko" class="presets" style="border:1px solid var(--line);background:#15151b;color:#c7c3d1;border-radius:10px;padding:8px 10px;font-size:12px;cursor:pointer">Пресет НИЗКО</button>
+      <button type="button" data-audio-preset="smoke" style="border:1px solid var(--line);background:#15151b;color:#c7c3d1;border-radius:10px;padding:8px 10px;font-size:12px;cursor:pointer">Smoke</button>
+      <button type="button" data-audio-preset="trap" style="border:1px solid var(--line);background:#15151b;color:#c7c3d1;border-radius:10px;padding:8px 10px;font-size:12px;cursor:pointer">Trap</button>
+      <button type="button" data-audio-preset="melodic" style="border:1px solid var(--line);background:#15151b;color:#c7c3d1;border-radius:10px;padding:8px 10px;font-size:12px;cursor:pointer">Melodic</button>
+    </div>
+    <div style="margin-top:12px;font-size:12px;color:var(--muted)">Style <span id="style-count">0</span></div>
+    <div class="style-out" id="style-out">Выбери чипы выше — Style соберётся сам</div>
+    <button type="button" id="copy-style" style="margin-top:8px;border:1px solid var(--line);background:#15151b;color:#c7c3d1;border-radius:10px;padding:8px 12px;font-size:12px;cursor:pointer">Скопировать Style</button>
+  </div>
+  <div class="panel lyrics-box">
+    <h2>Lyrics / Title</h2>
+    <input id="track-title" placeholder="Название трека" style="width:100%;margin-bottom:8px;border-radius:10px;border:1px solid var(--line);background:#0f0f13;color:var(--text);padding:10px;font:inherit">
+    <textarea id="lyrics" placeholder="[Verse]\n...\n[Chorus]\n..."></textarea>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+      <button type="button" data-tag="[Verse]" style="border:1px solid var(--line);background:#15151b;color:#c7c3d1;border-radius:8px;padding:6px 8px;font-size:12px;cursor:pointer">[Verse]</button>
+      <button type="button" data-tag="[Chorus]" style="border:1px solid var(--line);background:#15151b;color:#c7c3d1;border-radius:8px;padding:6px 8px;font-size:12px;cursor:pointer">[Chorus]</button>
+      <button type="button" data-tag="[Bridge]" style="border:1px solid var(--line);background:#15151b;color:#c7c3d1;border-radius:8px;padding:6px 8px;font-size:12px;cursor:pointer">[Bridge]</button>
+      <button type="button" data-tag="[Outro]" style="border:1px solid var(--line);background:#15151b;color:#c7c3d1;border-radius:8px;padding:6px 8px;font-size:12px;cursor:pointer">[Outro]</button>
+      <button type="button" id="copy-lyrics" style="border:1px solid var(--line);background:#15151b;color:#c7c3d1;border-radius:8px;padding:6px 8px;font-size:12px;cursor:pointer">Скопировать Lyrics</button>
+    </div>
+  </div>
+  <div class="action-row">
+    <button type="button" class="soft-button" id="generate-audio-btn">Скопировать пакет и открыть Suno</button>
+    <button type="button" class="soft-button" id="download-audio-pack">Скачать Style + Lyrics TXT</button>
+    <button type="button" class="soft-button" id="generate-audio-api-btn" disabled title="Серверный Suno API отключён; платные запросы не отправляются">API-генерация отключена · без платных вызовов</button>
+  </div>
+  <div class="panel" style="margin-top:12px">
+    <h2>Параметры Suno</h2>
+    <label class="mode-note" for="suno-weirdness">Weirdness <span id="weirdness-value">50</span></label>
+    <input id="suno-weirdness" type="range" min="0" max="100" value="50" style="width:100%">
+    <label class="mode-note" for="suno-influence" style="display:block;margin-top:10px">Style Influence <span id="influence-value">75</span></label>
+    <input id="suno-influence" type="range" min="0" max="100" value="75" style="width:100%">
+    <p class="mode-note">Значения входят в копируемую памятку. При ручной генерации перенеси их в настройки Suno; серверная API-генерация отключена.</p>
+  </div>
+  <p class="disclaimer" style="margin-top:12px">Ручной режим: копирует Style, Lyrics, название и настройки, затем открывает Suno. Серверная API-генерация отключена и дополнительно защищена на backend от случайных платных запросов.</p>
+  <a href="https://suno.com/create" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:8px;font-size:12px;color:var(--muted)">Открыть suno.com вручную ↗</a>
+</div>
+
+
+<div id="video-panel">
+  <div class="panel workspace">
+    <h2>Видео-конструктор</h2>
+    <p class="mode-note">Подготовь концепцию для Text to Video или Image to Video. Сам рендеринг выполняется выбранным внешним сервисом — встроенная генерация видео пока не подключена.</p>
+    <label class="mode-note" for="video-type">Тип задачи</label>
+    <select id="video-type" class="field"><option value="text">Text to Video</option><option value="image">Image to Video</option></select>
+    <label class="mode-note" for="video-brief" style="display:block;margin-top:12px">Идея / описание сцены</label>
+    <textarea id="video-brief" placeholder="Опиши сцену, героя, действие, окружение, настроение и движение камеры..."></textarea>
+    <div class="action-row"><button type="button" id="build-video-prompt">Собрать видеопромпт</button><button type="button" id="copy-video-prompt">Копировать</button><button type="button" id="download-video-prompt">Скачать TXT</button></div>
+    <h2 style="margin-top:18px">Готовый промпт</h2><textarea id="video-output" placeholder="Здесь появится структурированный видеопромпт"></textarea>
+  </div>
+  <div class="panel"><h2>Видеосервисы</h2><div class="provider-links"><a href="https://klingai.com/" target="_blank" rel="noopener">Kling ↗</a><a href="https://pixverse.ai/" target="_blank" rel="noopener">PixVerse ↗</a><a href="https://hailuoai.video/" target="_blank" rel="noopener">Hailuo ↗</a></div><p class="mode-note">Бесплатные лимиты и доступность определяются самими платформами. Перед загрузкой исходников проверь условия сервиса.</p></div>
+</div>
+
+<div id="text-panel">
+  <div class="panel workspace">
+    <h2>Текстовая мастерская</h2>
+    <p class="mode-note">Собирай структуру песни, стихотворения, сценария или рекламного текста. Инструмент помогает оформить материал и подготовить задание для выбранной AI-модели; генерация языковой моделью на сервере пока не подключена.</p>
+    <label class="mode-note" for="text-kind">Тип материала</label>
+    <select id="text-kind" class="field">
+      <option value="song">Текст песни</option><option value="poem">Стихотворение</option><option value="script">Сценарий клипа</option><option value="ad">Рекламный текст</option><option value="prompt">AI-промпт</option><option value="description">Описание / пост</option>
+    </select>
+    <label class="mode-note" for="text-brief" style="display:block;margin-top:12px">Тема, идея и пожелания</label>
+    <textarea id="text-brief" placeholder="Например: меланхоличный рэп о воспоминаниях, низкий мужской голос, без пафоса..."></textarea>
+    <div class="action-row"><button type="button" id="build-text-draft">Собрать структуру</button><button type="button" id="copy-text-draft">Копировать</button><button type="button" id="download-text-draft">Скачать TXT</button></div>
+    <h2 style="margin-top:18px">Рабочий текст</h2><textarea id="text-output" placeholder="Здесь появится шаблон / рабочая структура. Можно редактировать вручную."></textarea>
+  </div>
+  <div class="panel"><h2>Быстрые шаблоны</h2><div class="action-row"><button type="button" data-text-template="song">Песня</button><button type="button" data-text-template="clip">Клип</button><button type="button" data-text-template="ad">Реклама</button><button type="button" data-text-template="image">Промпт изображения</button></div></div>
+  <div class="panel workspace">
+    <h2>Одна идея — четыре формата</h2>
+    <p class="mode-note">Опиши одну идею и получи основу для музыкального задания, изображения, видеосцены и текста. Это локальный конструктор пакета промптов, без вызова платного API.</p>
+    <textarea id="creative-brief" placeholder="Опиши идею проекта, настроение, героя, аудиторию и желаемый результат..."></textarea>
+    <div class="action-row"><button type="button" id="build-creative-pack">Собрать творческий пакет</button><button type="button" id="download-creative-pack">Скачать пакет TXT</button></div>
+    <textarea id="creative-pack-output" style="margin-top:12px;min-height:220px" placeholder="Здесь появятся четыре связанных задания"></textarea>
+  </div>
+</div>
 
 </main>
+
 <aside class="right">
   <div class="panel">
     <h2>Подсказки</h2>
     <p style="font-size:13px;color:var(--muted);margin:0">Изображения обрабатываются через подключённую модель. Ручной режим Suno не требует API-ключа; серверная API-генерация отключена. Видео пока готовится для внешних сервисов.</p>
   </div>
-  <div class="panel" aria-live="polite">
-    <h2>Состояние студии</h2>
-    <div id="api-status" class="mode-note">Проверяем подключение к API…</div>
-    <div id="model-status" class="mode-note" style="margin-top:8px">Проверка доступности моделей…</div>
-    <div id="usage-status" class="mode-note" style="margin-top:8px"></div>
-    <button type="button" id="refresh-status" class="soft-button" style="margin-top:10px">Обновить статус</button>
-  </div>
 </aside>
 </div>
 
 <div id="toast"></div>
-<script src="suno-tools.js?v=203cfcc"></script>
-<script src="suno-pro-tools.js?v=9dd6fa9"></script>
 <script src="app.js"></script>
 <script src="auth-banner.js"></script>
 </body>
