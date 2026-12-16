@@ -1,6 +1,6 @@
 # Monetization pack — деплой (рефералы + freemium)
 
-Дата: 2026-12-15 (добавлен 10-й бесплатный пакет Winter City)  
+Дата: 2026-12-16 (добавлен 10-й бесплатный пакет Winter City)  
 Сайт: kirillovec.ru  
 Репозиторий: github.com/kirillovec/kirillovec
 
@@ -9,7 +9,7 @@
 - Freemium: guest / free / pro, лимиты в Worker + D1.
 - Pro CTA: главная, аккаунт, Studio limit-banner.
 - **Страница продуктов:** `/products/` — Pro + 2 платных пакета + лид-магнит.
-- **Бесплатные пакеты:** `/packs/` (10 шт., добавлен Winter City).
+- **Бесплатные пакеты:** `/packs/` (11 шт., добавлен Rainy Window).
 - Оплата: ручная (email / Boosty). Автооплата — см. `docs/PAYMENT-SETUP.md`.
 - Рефералы: `/referrals/`.
 
