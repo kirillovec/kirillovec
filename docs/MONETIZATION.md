@@ -75,8 +75,8 @@ The GitHub secret `CLOUDFLARE_API_TOKEN` must include:
 - Account: Workers Scripts — Edit.
 - Account: D1 — Edit.
 - Zone: Read.
-- Zone DNS: Read and Edit.
-- Zone Workers Routes: Read and Edit.
+- Zone DNS: Read and Edit (Cloudflare API permission group `DNS Read` and `DNS Write/Edit`).
+- Zone Workers Routes: Read and Edit/Write (`Workers Routes Read` and `Workers Routes Write`).
 
 The deployment workflow can then create/repair the proxied `api.kirillovec.ru` DNS record and bind `api.kirillovec.ru/*` to the Worker. Without DNS and Worker Routes permissions, the Worker code can deploy but the API hostname remains unreachable.
 
