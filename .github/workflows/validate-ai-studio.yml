@@ -16,7 +16,7 @@ jobs:
           node-version: 22
       - name: Check JavaScript syntax
         run: |
-          node --check src/index.js
+          for file in src/*.js; do node --check "$file"; done
           node --check studio/config.js
           node --check studio/app.js
           node --check studio/suno-tools.js
@@ -24,7 +24,7 @@ jobs:
           node --check studio/auth-banner.js
       - name: Verify required files
         run: |
-          test -s studio/index.html
+          test -s studio/index.html\n          test -s admin/index.html
           test -s studio/config.js
           test -s studio/app.js
           test -s studio/suno-tools.js
@@ -40,6 +40,32 @@ jobs:
           test -s guides/index.html
           test -s guides/rap-cover-prompt/index.html
           test -s guides/gray-background-photo/index.html
+
+      - name: Validate inline application scripts
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.capture = False; self.external = False; self.parts = []; self.scripts = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == "script":
+                      self.capture = True; self.external = "src" in dict(attrs); self.parts = []
+              def handle_data(self, data):
+                  if self.capture and not self.external: self.parts.append(data)
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.capture:
+                      if not self.external and "".join(self.parts).strip(): self.scripts.append("".join(self.parts))
+                      self.capture = False; self.external = False
+          for name in ["account/index.html", "products/index.html", "admin/index.html"]:
+              parser = Scripts(); parser.feed(Path(name).read_text(encoding="utf-8"))
+              for i, script in enumerate(parser.scripts):
+                  Path(f"/tmp/{Path(name).parent.name}-{i}.js").write_text(script, encoding="utf-8")
+          PY
+          for file in /tmp/account-*.js /tmp/products-*.js /tmp/admin-*.js; do
+            [ -f "$file" ] && node --check "$file"
+          done
 
       - name: Validate sitemap and structured data
         run: |
