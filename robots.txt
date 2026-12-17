@@ -2,6 +2,7 @@ User-agent: Yandex
 Allow: /
 
 User-agent: *
+Disallow: /admin/
 Allow: /
 
 User-agent: GPTBot
