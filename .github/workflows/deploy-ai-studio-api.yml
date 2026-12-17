@@ -84,7 +84,10 @@ jobs:
           def call(method, path, payload=None):
               data = json.dumps(payload).encode() if payload is not None else None
               req = urllib.request.Request(base + path, data=data, method=method, headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
-              with urllib.request.urlopen(req, timeout=20) as res: return json.load(res)
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as res: return json.load(res)
+              except urllib.error.HTTPError as error:
+                  raise SystemExit(f"Cloudflare API {method} {path} returned HTTP {error.code}; verify Zone DNS Read/Edit and Workers Routes Read/Edit token scopes")
           zones = call("GET", "/zones?name=kirillovec.ru&status=active")
           if not zones.get("success") or not zones.get("result"): raise SystemExit("Cloudflare zone kirillovec.ru is not accessible to this API token")
           zone = zones["result"][0]["id"]
