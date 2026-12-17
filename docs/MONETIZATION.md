@@ -57,7 +57,7 @@ Set Worker secrets (never commit these to Git):
 
 - `YOOKASSA_SHOP_ID`
 - `YOOKASSA_SECRET_KEY`
-- `YOOKASSA_VAT_CODE` — numeric receipt VAT code selected for the seller's actual tax regime (1–10); do not guess this value.
+- `YOOKASSA_VAT_CODE` — numeric receipt VAT code selected for the seller's actual tax regime (1–12, including 11 for 22% and 12 for 22/122); do not guess this value.
 - `RESEND_API_KEY` (verification, password reset and purchase emails)
 - OAuth secrets only for providers actually enabled.
 
