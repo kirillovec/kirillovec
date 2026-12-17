@@ -90,7 +90,12 @@ export async function handleMonetization(request, env, path, identity) {
   if (path === "/api/v1/billing/me" && request.method === "GET") {
     if (identity.guest) return json({ error: "AUTH_REQUIRED" }, 401);
     await ensureDailyCredits(env, identity.id, identity.plan || "free");
-    const user = await env.DB.prepare("SELECT id,email,plan,plan_until,credits,referral_code,created_at FROM users WHERE id = ?").bind(identity.id).first();
+    let user = await env.DB.prepare("SELECT id,email,plan,plan_until,credits,referral_code,created_at FROM users WHERE id = ?").bind(identity.id).first();
+    if (user && !user.referral_code) {
+      const code = "KIR" + crypto.randomUUID().replace(/-/g, "").slice(0, 9).toUpperCase();
+      await env.DB.prepare("UPDATE users SET referral_code=? WHERE id=? AND referral_code IS NULL").bind(code, identity.id).run();
+      user = await env.DB.prepare("SELECT id,email,plan,plan_until,credits,referral_code,created_at FROM users WHERE id = ?").bind(identity.id).first();
+    }
     const transactions = await env.DB.prepare("SELECT delta,reason,created_at FROM credit_transactions WHERE user_id = ? ORDER BY created_at DESC LIMIT 30").bind(identity.id).all();
     const orders = await env.DB.prepare("SELECT id,product,amount_rub,status,created_at,paid_at,delivered_at FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 30").bind(identity.id).all();
     const referrals = await env.DB.prepare("SELECT COUNT(*) AS count FROM users WHERE referred_by = ?").bind(identity.id).first();
