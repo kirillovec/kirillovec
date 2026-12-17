@@ -1,65 +1,99 @@
-# Monetization pack — деплой (рефералы + freemium + ЮKassa)
+# Monetization and account platform
 
-Дата: 2026-12-17  
-Сайт: kirillovec.ru  
-Репозиторий: github.com/kirillovec/kirillovec
+Updated: 2026-12-17  
+Site: https://kirillovec.ru  
+API: https://api.kirillovec.ru  
+Repository: https://github.com/kirillovec/kirillovec
 
-## Текущее состояние
+## Implemented
 
-- Freemium: guest / free / pro, лимиты в Worker + D1.
-- Pro CTA: главная, аккаунт, Studio limit-banner, /products/.
-- **Страница продуктов:** `/products/` — Pro (мес/год), Pro+, 5+ платных пакетов, email-лид без mailto.
-- **Бесплатные пакеты:** `/packs/` (13+ шт., включая стиль «НИЗКО»).
-- Оплата: ЮKassa (create + webhook) при наличии env-ключей; иначе ручная (email / Boosty).
-- Email-лиды: `POST /api/v1/leads` → D1 + опционально Resend.
-- Рефералы: `/referrals/`.
+- Email/password registration and login with HttpOnly session cookie.
+- Free account, account profile, password recovery and email verification.
+- Server-side credit wallet and immutable transaction history.
+- Initial grant: 5 credits; free plan: +3 credits per UTC day.
+- Image generation costs 3 credits; enabled Suno API generation costs 10 credits.
+- Failed provider calls refund the credits.
+- Free / Pro / Pro+ tiers with server-side limits.
+- YooKassa authenticated checkout, payment verification against YooKassa API and idempotent order fulfilment.
+- Referral codes and one-time rewards after the invited user's first paid order.
+- Paid ZIP packs generated inside the Worker and available only to the authenticated buyer.
+- Account page with wallet, payment history, transactions, referrals and downloads.
+- Admin API and dashboard at /admin/, protected by ADMIN_EMAILS.
+- Analytics events for registration, checkout, paid orders and generation.
+- Abuse controls: IP rate limits, per-tier hourly caps, guest daily cap, server-side credit deduction and duplicate reward protection.
+- Recent image history is stored in D1 when the result is <= 1.2 MB; the last 10 image records per account are retained. R2 can be enabled later if the Cloudflare token receives R2 permissions.
 
-## Каталог
+## Pricing and entitlements
 
-| Код | Продукт | Цена | Тип |
-|-----|---------|------|-----|
-| pro_month | Pro 1 мес | 299 ₽ | подписка |
-| pro_year | Pro 1 год (−30%) | 2490 ₽ | подписка |
-| pro_plus_month | Pro+ 1 мес | 599 ₽ | подписка |
-| pack_release | Пакет «Релизный» | 349 ₽ | разовый |
-| pack_nizko | Пакет «НИЗКО» Style | 399 ₽ | разовый |
-| pack_covers | Пакет «Обложки 30» | 249 ₽ | разовый |
-| pack_covers50 | Пакет «Обложки 50» | 399 ₽ | разовый |
-| pack_release_plus | Пакет «Релизный Plus» | 549 ₽ | разовый |
-| free_lead | Бесплатный Style+Lyrics | 0 | лид |
+| Product | Price | Entitlement |
+|---|---:|---|
+| Pro month | 299 ₽ | 30 days, 300 credits |
+| Pro year | 2,490 ₽ | 365 days, 3,600 credits |
+| Pro+ month | 599 ₽ | 30 days, 1,000 credits |
+| 100 credits | 99 ₽ | 100 credits |
+| 500 credits | 399 ₽ | 500 credits |
+| Release pack | 349 ₽ | Private ZIP download |
+| NIZKO Style pack | 399 ₽ | Private ZIP download |
+| Covers 30 | 249 ₽ | Private ZIP download |
+| Covers 50 | 399 ₽ | Private ZIP download |
+| Release Plus | 549 ₽ | Private ZIP download |
 
-## ЮKassa
+The wallet is the authoritative balance. The client never supplies the amount or entitlement to grant. Prices and products are defined server-side in `src/payments.js`.
 
-См. `docs/PAYMENT-SETUP.md`.
+## Free limits and abuse protection
 
-Env Worker:
+- Guest: one image request per 24 hours, no persistent account history.
+- Free account: 5 image requests/hour rate ceiling; 3 daily credits; image generation costs 3 credits.
+- Pro: up to 30 image requests/hour.
+- Pro+: up to 60 image requests/hour.
+- Music API: 3 / 15 / 30 requests per hour for Free / Pro / Pro+ respectively; 10 credits per successful request.
+- Registration and login are IP rate-limited.
+- Credits are deducted on the server before paid generation and refunded on provider errors.
+- Referral reward is unique per referred account and is issued only after the first paid order.
+
+## Required production configuration
+
+Set Worker secrets (never commit these to Git):
+
 - `YOOKASSA_SHOP_ID`
 - `YOOKASSA_SECRET_KEY`
+- `RESEND_API_KEY` (verification, password reset and purchase emails)
+- OAuth secrets only for providers actually enabled.
+
+Worker variables:
+
+- `ADMIN_EMAILS` — comma-separated admin email allowlist. Currently configured as `kirillovec77@gmail.com`.
 - `PAYMENT_RETURN_URL=https://kirillovec.ru/account/?paid=1`
+- `ALLOWED_ORIGINS=https://kirillovec.ru,https://www.kirillovec.ru`
 
-Эндпоинты:
-- `POST /api/v1/payments/create` `{ product, email }` → `confirmation_url`
-- `POST /api/v1/payments/webhook` — активация Pro / отметка заказа
-- `GET /api/v1/payments/catalog`
-- `POST /api/v1/leads` `{ email, source }`
+The API host must be publicly reachable for registration, login, payment creation and the YooKassa webhook. Cloudflare Access must not intercept these public API routes; application authentication and admin authorization are enforced in the Worker. Keep the webhook public and rely on server-side payment verification.
 
-Миграция: `migrations/0007_orders.sql` (orders + leads).
+## Database migrations
 
-## P0 — статус
+The API deployment workflow runs `wrangler d1 migrations apply ... --remote` before deploying the Worker. New schema:
 
-- [x] Страница цифровых продуктов с расширенным каталогом
-- [x] Годовая подписка и Pro+
-- [x] Пакеты НИЗКО / Обложки 50 / Релизный Plus
-- [x] Email-лид через API (без mailto)
-- [x] Код create/webhook ЮKassa + CATALOG
-- [ ] Ключи ЮKassa в Cloudflare (нужны shopId + secret)
-- [ ] Запуск миграции 0007 на D1
-- [ ] Автодоставка ZIP через R2 + Resend
-- [ ] Formspree как запасной канал (опционально)
+- `0008_monetization.sql`: wallet, referrals, analytics, download and admin audit tables.
+- `0009_order_fulfillments.sql`: unique fulfilment marker to prevent duplicate order grants.
 
-## Следующие шаги
+Verify in Cloudflare D1 that both migrations are applied before testing paid checkout.
 
-1. Зарегистрировать магазин ЮKassa → env → миграция 0007 → тест webhook.
-2. Заполнить контент платных ZIP (Релизный, НИЗКО, Обложки).
-3. Подать заявки в CapCut / Leonardo / Kling affiliate.
-4. Расширить гайды и 2–3 демо-видео.
+## Operational URLs
+
+- Account: https://kirillovec.ru/account/
+- Store: https://kirillovec.ru/products/
+- Studio: https://kirillovec.ru/studio/
+- Admin: https://kirillovec.ru/admin/
+- Health: https://api.kirillovec.ru/health
+- Payment webhook: https://api.kirillovec.ru/api/v1/payments/webhook
+
+## Important deployment gates
+
+Code and CI do not prove a real charge can be collected. Before accepting production payments:
+
+1. Configure valid YooKassa shop credentials and receipt/tax settings for the legal seller.
+2. Configure Resend and verify the sender domain.
+3. Confirm API routes are not behind Cloudflare Access.
+4. Make a real low-value test payment and verify webhook, plan/credit grant, email and download.
+5. Verify the admin email matches the owner account.
+
+The third-party Suno API remains disabled unless `ENABLE_PAID_SUNO_API=true` and `SUNO_API_KEY` are explicitly configured.
