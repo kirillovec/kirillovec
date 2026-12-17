@@ -139,15 +139,15 @@ jobs:
           PY
 
       - name: Smoke test public API endpoints
-        continue-on-error: true
         run: |
           set -e
-          curl --retry 5 --retry-delay 3 --retry-all-errors --max-time 15 -fsS https://api.kirillovec.ru/health
+          sleep 30
+          curl --retry 12 --retry-delay 5 --retry-all-errors --max-time 15 -fsS https://api.kirillovec.ru/health
           echo
-          curl --retry 5 --retry-delay 3 --retry-all-errors --max-time 15 -fsS https://api.kirillovec.ru/api/v1/auth/me
+          curl --retry 12 --retry-delay 5 --retry-all-errors --max-time 15 -fsS https://api.kirillovec.ru/api/v1/auth/me
           echo
-          curl --retry 5 --retry-delay 3 --retry-all-errors --max-time 15 -fsS https://api.kirillovec.ru/api/v1/payments/catalog
+          curl --retry 12 --retry-delay 5 --retry-all-errors --max-time 15 -fsS https://api.kirillovec.ru/api/v1/payments/catalog
           echo
-          curl --retry 5 --retry-delay 3 --retry-all-errors --max-time 15 -fsS https://api.kirillovec.ru/api/v1/capabilities
+          curl --retry 12 --retry-delay 5 --retry-all-errors --max-time 15 -fsS https://api.kirillovec.ru/api/v1/capabilities
           echo
 
