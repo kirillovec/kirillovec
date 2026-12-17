@@ -41,8 +41,14 @@ jobs:
               token = token[7:].strip()
           if len(token) >= 2 and token[0] == token[-1] and token[0] in ("'", '"'):
               token = token[1:-1].strip()
-          if len(token) < 20 or any(ord(ch) < 33 or ord(ch) > 126 for ch in token):
-              raise SystemExit("CLOUDFLARE_API_TOKEN must contain only the plain token value without spaces, line breaks, JSON, or a copied label. Re-copy it from Cloudflare.")
+          if len(token) < 20:
+              raise SystemExit("CLOUDFLARE_API_TOKEN is too short. Copy the full token value from Cloudflare.")
+          if any(ch.isspace() for ch in token):
+              raise SystemExit("CLOUDFLARE_API_TOKEN contains internal whitespace. Copy only the single-line token value; do not include a label or line breaks.")
+          if any(ord(ch) < 33 or ord(ch) > 126 for ch in token):
+              raise SystemExit("CLOUDFLARE_API_TOKEN contains non-ASCII/control characters. Re-copy the token directly from Cloudflare.")
+          if token.startswith("{") or token.startswith("["):
+              raise SystemExit("CLOUDFLARE_API_TOKEN looks like JSON, not the token value. Copy only the token string.")
           print("::add-mask::" + token)
           print("::add-mask::" + os.environ.get("CLOUDFLARE_ACCOUNT_ID", ""))
           print("::add-mask::" + os.environ.get("D1_DATABASE_ID", ""))
