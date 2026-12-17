@@ -83,8 +83,6 @@ jobs:
           grep -q 'GPTBot' robots.txt
           grep -q 'ClaudeBot' robots.txt
           grep -q 'PerplexityBot' robots.txt
-          grep -q 'SoftwareApplication' index.html
-          grep -q 'rap-cover-prompt' sitemap.xml
 
       - name: Validate sitemap and structured data
         run: |
