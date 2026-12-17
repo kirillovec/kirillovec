@@ -244,7 +244,7 @@ export default {
 
         await recordEvent(env, "generation", identity.guest ? null : identity.id, "image", { cost: charged ? 3 : 0 });
         let resultUrl = null;
-        if (env.R2 && dataUrl.startsWith("data:")) {
+        if (env.R2 && !identity.guest && dataUrl.startsWith("data:")) {
           try {
             const bytes = Uint8Array.from(atob(dataUrl.split(",")[1]), (c) => c.charCodeAt(0));
             const key = "jobs/" + (identity.id || "guest") + "/" + jobId + ".jpg";
