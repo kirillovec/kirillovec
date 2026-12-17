@@ -247,13 +247,17 @@ export default {
         if (env.R2 && !identity.guest && dataUrl.startsWith("data:")) {
           try {
             const bytes = Uint8Array.from(atob(dataUrl.split(",")[1]), (c) => c.charCodeAt(0));
-            const key = "jobs/" + (identity.id || "guest") + "/" + jobId + ".jpg";
+            const key = "jobs/" + identity.id + "/" + jobId + ".jpg";
             await env.R2.put(key, bytes, { httpMetadata: { contentType: "image/jpeg" } });
             resultUrl = "https://api.kirillovec.ru/api/v1/assets/" + jobId;
           } catch {}
+        } else if (!identity.guest && dataUrl.length <= 1200000) {
+          // D1 fallback keeps a compact recent image history when R2 is not provisioned.
+          resultUrl = dataUrl;
         }
         try {
           await env.DB.prepare("INSERT INTO jobs (id, owner, mode, provider, provider_job_id, status, prompt, result_url, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(jobId, identity.subject, "image", "workers-ai", jobId, "succeeded", prompt.slice(0, 500), resultUrl, now(), now()).run();
+          if (!identity.guest) await env.DB.prepare("DELETE FROM jobs WHERE owner=? AND id NOT IN (SELECT id FROM jobs WHERE owner=? ORDER BY created_at DESC LIMIT 10)").bind(identity.subject, identity.subject).run();
         } catch {
           try {
             await env.DB.prepare("INSERT INTO jobs (id, user_id, mode, prompt, status, result_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(jobId, identity.id || null, "image", prompt.slice(0, 500), "succeeded", resultUrl, now()).run();
