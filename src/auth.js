@@ -205,6 +205,7 @@ export async function handleAuth(request, env, path) {
     return response(request, env, { ok: true });
   }
   if (path === "/api/v1/auth/forgot" && request.method === "POST") {
+    if (!(await rateLimit(env, { subject: clientIp(request) }, "forgot", 5, 3600))) return response(request, env, { error: "RATE_LIMIT", message: "Слишком много запросов. Попробуй позже." }, 429);
     const body = await request.json().catch(() => ({}));
     const email = String(body.email || "").trim().toLowerCase();
     const generic = { ok: true, message: "Если почта есть — отправили ссылку (30 мин)." };
@@ -240,6 +241,7 @@ export async function handleAuth(request, env, path) {
     const identity = await getIdentity(request, env);
     if (identity.guest) return response(request, env, { error: "AUTH_REQUIRED", message: "Сначала войди." }, 401);
     if (identity.email_verified) return response(request, env, { ok: true, message: "Уже подтверждена." });
+    if (!(await rateLimit(env, identity, "resend_verification", 3, 3600))) return response(request, env, { error: "RATE_LIMIT", message: "Слишком много писем. Попробуй позже." }, 429);
     const mailed = await createVerifyToken(env, identity.id, identity.email);
     if (!mailed) return response(request, env, { error: "MAIL_NOT_CONFIGURED", message: "Почта недоступна." }, 503);
     return response(request, env, { ok: true, message: "Письмо отправлено." });
