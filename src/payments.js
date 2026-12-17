@@ -2,7 +2,7 @@
  * Authenticated YooKassa checkout, idempotent fulfilment and email delivery.
  */
 import { grantCredits, recordEvent, rewardReferral } from "./monetization.js";
-import { productFileName } from "./digital-products.js";
+import { productFileName, zipForProduct } from "./digital-products.js";
 
 function secret(env, key) {
   const value = typeof env?.[key] === "string" ? env[key] : "";
@@ -103,7 +103,11 @@ export async function handleWebhook(request, env) {
   if (!orderId || !payment.id) return { ok: true, ignored: true };
 
   const order = await env.DB.prepare("SELECT * FROM orders WHERE id=?").bind(orderId).first();
-  if (!order || order.status === "paid") return { ok: true, already: true };
+  if (!order) return { ok: true, ignored: true };
+  if (order.status === "paid") {
+    if (order.user_id) await rewardReferral(env, order.user_id, orderId).catch(() => {});
+    return { ok: true, already: true };
+  }
   let verified;
   try {
     const check = await fetch("https://api.yookassa.ru/v3/payments/" + encodeURIComponent(payment.id), {
