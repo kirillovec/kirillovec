@@ -111,23 +111,46 @@ export async function handleWebhook(request, env) {
   }
 
   const payment = body.object;
-  const orderId = payment.metadata?.order_id;
-  const productCode = payment.metadata?.product;
-  const email = payment.metadata?.email;
-  if (!orderId) return { ok: true, ignored: true };
+  const orderId = String(payment.metadata?.order_id || "");
+  if (!orderId || !payment.id) return { ok: true, ignored: true };
 
   const order = await env.DB.prepare("SELECT * FROM orders WHERE id = ?").bind(orderId).first().catch(() => null);
   if (!order || order.status === "paid") return { ok: true, already: true };
 
-  await env.DB.prepare(
-    "UPDATE orders SET status = 'paid', paid_at = ?, yookassa_id = ? WHERE id = ?"
-  ).bind(now(), payment.id || null, orderId).run();
+  // Never trust webhook JSON alone: fetch the payment from YooKassa before granting a plan.
+  let verified;
+  try {
+    const check = await fetch("https://api.yookassa.ru/v3/payments/" + encodeURIComponent(payment.id), {
+      headers: { Authorization: basicAuth(shopId.reveal(), secretKey.reveal()) }
+    });
+    if (!check.ok) return { error: "PAYMENT_VERIFY_FAILED", status: 502 };
+    verified = await check.json();
+  } catch {
+    return { error: "PAYMENT_VERIFY_FAILED", status: 502 };
+  }
 
-  const item = CATALOG[productCode] || CATALOG[order.product];
+  const expectedAmount = Number(order.amount_rub).toFixed(2);
+  if (
+    verified.id !== payment.id ||
+    verified.status !== "succeeded" ||
+    verified.paid !== true ||
+    verified.metadata?.order_id !== orderId ||
+    verified.amount?.currency !== "RUB" ||
+    verified.amount?.value !== expectedAmount
+  ) {
+    return { error: "PAYMENT_MISMATCH", status: 400 };
+  }
+
+  const settled = await env.DB.prepare(
+    "UPDATE orders SET status = 'paid', paid_at = ?, yookassa_id = ? WHERE id = ? AND status = 'pending'"
+  ).bind(now(), verified.id, orderId).run();
+  if (!settled?.meta?.changes) return { ok: true, already: true };
+
+  const item = CATALOG[order.product];
   if (item && item.type === "subscription") {
     const days = item.days || 30;
     try {
-      const user = await env.DB.prepare("SELECT id, plan_until FROM users WHERE email = ?").bind(email || order.email).first();
+      const user = await env.DB.prepare("SELECT id, plan_until FROM users WHERE email = ?").bind(order.email).first();
       if (user) {
         const base = user.plan_until && new Date(user.plan_until) > new Date() ? new Date(user.plan_until) : new Date();
         const until = new Date(base.getTime() + days * 864e5).toISOString();
@@ -139,7 +162,7 @@ export async function handleWebhook(request, env) {
   }
 
   if (item && item.type === "product") {
-    console.log("product paid, deliver manually:", orderId, productCode, email || order.email);
+    console.log("product paid, deliver manually:", orderId, order.product, order.email);
   }
 
   return { ok: true, order_id: orderId, activated: item?.type === "subscription" };
