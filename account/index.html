@@ -6,6 +6,8 @@
 <title>Аккаунт — kirillovec</title>
 <meta name="description" content="Аккаунт AI Studio kirillovec: регистрация, лимиты, Pro. От 299 ₽/мес.">
 <link rel="canonical" href="https://kirillovec.ru/account/">
+<script src="/js/metrika.js" defer></script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114683003" style="position:absolute;left:-9999px;" alt="" /></div></noscript>
 <style>
 :root{color-scheme:dark;--bg:#0b0b0d;--card:#121216;--line:#292930;--muted:#92929e;--text:#e8e6ef;--accent:#c9a7ff}
 *{box-sizing:border-box}body{margin:0;font-family:ui-sans-serif,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
@@ -44,107 +46,37 @@ const params = new URLSearchParams(location.search);
 const resetToken = params.get("reset") || "";
 const verifyToken = params.get("verify") || "";
 const oauthErr = params.get("oauth_error") || "";
-
-function say(text, kind) {
-  msg.textContent = text || "";
-  msg.className = kind || "";
-}
-
+function say(text, kind) { msg.textContent = text || ""; msg.className = kind || ""; }
 async function post(path, body) {
-  const r = await fetch(API + path, {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body || {})
-  });
+  const r = await fetch(API + path, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.message || "Не получилось.");
   return data;
 }
-
 async function get(path) {
   const r = await fetch(API + path, { credentials: "include", cache: "no-store" });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.message || "Не получилось.");
   return data;
 }
-
 function oauthStart(provider) {
-  window.location.href =
-    API +
-    "/api/v1/auth/oauth/" +
-    provider +
-    "/start?redirect=" +
-    encodeURIComponent("https://kirillovec.ru/studio/");
+  window.location.href = API + "/api/v1/auth/oauth/" + provider + "/start?redirect=" + encodeURIComponent("https://kirillovec.ru/studio/");
 }
-
-const GOOGLE_ICON =
-  '<svg class="g-icon" viewBox="0 0 24 24" aria-hidden="true">' +
-  '<path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>' +
-  '<path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>' +
-  '<path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>' +
-  '<path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>' +
-  "</svg>";
-
+const GOOGLE_ICON = '<svg class="g-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>';
 function escapeHtml(s) {
-  var map = {
-    "&": String.fromCharCode(38) + "amp;",
-    "<": String.fromCharCode(38) + "lt;",
-    ">": String.fromCharCode(38) + "gt;",
-    '"': String.fromCharCode(38) + "quot;",
-    "'": "&#39;"
-  };
+  var map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   return String(s).replace(/[&<>"']/g, function (c) { return map[c]; });
 }
-
-function escapeAttr(s) {
-  return escapeHtml(s);
-}
-
+function escapeAttr(s) { return escapeHtml(s); }
 function authChoice() {
-  panel.innerHTML =
-    '<div class="card">' +
-    '<h2 style="font-size:20px;margin:0 0 8px">Добро пожаловать</h2>' +
-    '<p class="hint" style="margin:0 0 16px">Войди в существующий аккаунт или создай новый, чтобы сохранять генерации и пользоваться историей.</p>' +
-    '<div class="row" style="margin-top:0">' +
-    '<button class="primary" type="button" id="choose-login">Войти</button>' +
-    '<button class="ghost" type="button" id="choose-register">Зарегистрироваться</button>' +
-    '</div></div>';
+  panel.innerHTML = '<div class="card"><h2 style="font-size:20px;margin:0 0 8px">Добро пожаловать</h2><p class="hint" style="margin:0 0 16px">Войди или создай аккаунт.</p><div class="row" style="margin-top:0"><button class="primary" type="button" id="choose-login">Войти</button><button class="ghost" type="button" id="choose-register">Зарегистрироваться</button></div></div>';
   document.getElementById("choose-login").onclick = () => loginForm("login");
   document.getElementById("choose-register").onclick = () => loginForm("register");
 }
-
 function loginForm(mode) {
   const isReg = mode === "register";
-  panel.innerHTML =
-    '<div class="card">' +
-    '<form id="f">' +
-    "<label>Email</label>" +
-    '<input name="email" type="email" autocomplete="email" required>' +
-    "<label>Пароль</label>" +
-    '<input name="password" type="password" minlength="8" autocomplete="' +
-    (isReg ? "new-password" : "current-password") +
-    '" required>' +
-    (isReg
-      ? "<label>Имя / ник (необязательно)</label><input name=\"display_name\" maxlength=\"40\" placeholder=\"kirillovec\">"
-      : "") +
-    '<div class="row">' +
-    '<button class="primary" type="submit">' +
-    (isReg ? "Создать аккаунт" : "Войти") +
-    "</button>" +
-    '<button class="ghost" type="button" id="switch">' +
-    (isReg ? "Уже есть аккаунт" : "Регистрация") +
-    "</button></div></form>" +
-    '<div class="row" style="margin-top:12px">' +
-    '<button class="ghost" type="button" id="google">' +
-    GOOGLE_ICON +
-    "Google</button>" +
-    (isReg
-      ? ""
-      : '<button class="ghost" type="button" id="forgot">Забыл пароль</button>') +
-    "</div></div>";
-  document.getElementById("switch").onclick = () =>
-    loginForm(isReg ? "login" : "register");
+  panel.innerHTML = '<div class="card"><form id="f"><label>Email</label><input name="email" type="email" autocomplete="email" required><label>Пароль</label><input name="password" type="password" minlength="8" autocomplete="' + (isReg ? "new-password" : "current-password") + '" required>' + (isReg ? "<label>Имя / ник (необязательно)</label><input name=\"display_name\" maxlength=\"40\" placeholder=\"kirillovec\">" : "") + '<div class="row"><button class="primary" type="submit">' + (isReg ? "Создать аккаунт" : "Войти") + '</button><button class="ghost" type="button" id="switch">' + (isReg ? "Уже есть аккаунт" : "Регистрация") + '</button></div></form><div class="row" style="margin-top:12px"><button class="ghost" type="button" id="google">' + GOOGLE_ICON + 'Google</button>' + (isReg ? "" : '<button class="ghost" type="button" id="forgot">Забыл пароль</button>') + '</div></div>';
+  document.getElementById("switch").onclick = () => loginForm(isReg ? "login" : "register");
   document.getElementById("google").onclick = () => oauthStart("google");
   const forgot = document.getElementById("forgot");
   if (forgot) forgot.onclick = () => forgotForm();
@@ -152,223 +84,57 @@ function loginForm(mode) {
     e.preventDefault();
     say(isReg ? "Создаём…" : "Вход…");
     try {
-      const body = {
-        email: e.target.email.value,
-        password: e.target.password.value
-      };
-      if (isReg && e.target.display_name)
-        body.display_name = e.target.display_name.value;
-      const data = await post(
-        isReg ? "/api/v1/auth/register" : "/api/v1/auth/login",
-        body
-      );
+      const body = { email: e.target.email.value, password: e.target.password.value };
+      if (isReg && e.target.display_name) body.display_name = e.target.display_name.value;
+      await post(isReg ? "/api/v1/auth/register" : "/api/v1/auth/login", body);
+      if (window.koGoal) window.koGoal(isReg ? "register_click" : "login_click");
       say(isReg ? "Аккаунт создан." : "Готово.", "ok");
-      setTimeout(() => {
-        window.location.href = "/studio/";
-      }, 600);
-    } catch (err) {
-      say(err.message, "err");
-    }
+      setTimeout(() => { window.location.href = "/studio/"; }, 600);
+    } catch (err) { say(err.message, "err"); }
   };
 }
-
 function forgotForm() {
-  panel.innerHTML =
-    '<form id="f">' +
-    "<label>Email</label>" +
-    '<input name="email" type="email" autocomplete="email" required>' +
-    '<div class="row">' +
-    '<button class="primary" type="submit">Сбросить пароль</button>' +
-    '<button class="ghost" type="button" id="back">Назад</button>' +
-    "</div></form>";
+  panel.innerHTML = '<form id="f"><label>Email</label><input name="email" type="email" autocomplete="email" required><div class="row"><button class="primary" type="submit">Сбросить пароль</button><button class="ghost" type="button" id="back">Назад</button></div></form>';
   document.getElementById("back").onclick = () => loginForm("login");
   document.getElementById("f").onsubmit = async (e) => {
-    e.preventDefault();
-    say("Отправка…");
-    try {
-      const data = await post("/api/v1/auth/forgot", {
-        email: e.target.email.value
-      });
-      say(data.message || "Готово.", "ok");
-    } catch (err) {
-      say(err.message, "err");
-    }
+    e.preventDefault(); say("Отправка…");
+    try { const data = await post("/api/v1/auth/forgot", { email: e.target.email.value }); say(data.message || "Готово.", "ok"); }
+    catch (err) { say(err.message, "err"); }
   };
 }
-
 function resetForm() {
-  panel.innerHTML =
-    '<form id="f">' +
-    "<label>Новый пароль</label>" +
-    '<input name="password" type="password" minlength="8" autocomplete="new-password" required>' +
-    '<div class="row">' +
-    '<button class="primary" type="submit">Сохранить пароль</button>' +
-    "</div></form>";
+  panel.innerHTML = '<form id="f"><label>Новый пароль</label><input name="password" type="password" minlength="8" autocomplete="new-password" required><div class="row"><button class="primary" type="submit">Сохранить пароль</button></div></form>';
   document.getElementById("f").onsubmit = async (e) => {
-    e.preventDefault();
-    say("Сохраняем…");
-    try {
-      await post("/api/v1/auth/reset", {
-        token: resetToken,
-        password: e.target.password.value
-      });
-      say("Пароль обновлён — открываю Studio…", "ok");
-      setTimeout(() => {
-        window.location.href = "/studio/";
-      }, 900);
-    } catch (err) {
-      say(err.message, "err");
-    }
+    e.preventDefault(); say("Сохраняем…");
+    try { await post("/api/v1/auth/reset", { token: resetToken, password: e.target.password.value }); say("Пароль обновлён — открываю Studio…", "ok"); setTimeout(() => { window.location.href = "/studio/"; }, 900); }
+    catch (err) { say(err.message, "err"); }
   };
 }
-
 function logged(user) {
   const verified = !!user.email_verified;
   const plan = (user.plan || "free").toLowerCase();
   const planUntil = user.plan_until || "";
-  const badge = verified
-    ? '<span class="badge">почта подтверждена</span>'
-    : '<span class="badge warn">нужно подтвердить почту</span>';
-  const planBadge =
-    plan === "pro"
-      ? '<span class="badge" style="background:#2a3a2a;color:#b8e0b8;margin-left:6px">Pro</span>'
-      : '<span class="badge" style="background:#2a2430;color:#c9b8e8;margin-left:6px">Free</span>';
-  const proBlock =
-    plan === "pro"
-      ? '<div class="card" id="pro" style="margin-top:14px;border-color:#3a5a3a;background:#121a14">' +
-        "<strong>Pro активен</strong>" +
-        (planUntil
-          ? '<p class="hint" style="margin:6px 0 0">До ' +
-            escapeHtml(String(planUntil).slice(0, 10)) +
-            "</p>"
-          : "") +
-        '<p class="hint" style="margin:8px 0 0">Повышенные лимиты генераций в AI Studio. Спасибо за поддержку.</p>' +
-        '<div class="row" style="margin-top:10px"><a class="btn ghost" href="/studio/">Открыть Studio →</a></div></div>'
-      : '<div class="card" id="pro" style="margin-top:14px;border-color:#655087">' +
-        "<strong>★ Тариф Pro</strong>" +
-        '<p class="hint" style="margin:8px 0 0"><strong>от 299 ₽ / мес</strong> · до 4× лимитов на генерации изображений (идеально для обложек и серий), приоритет и поддержка от автора. Эксклюзивные пресеты по запросу. На старте оплата ручная — быстро и просто.</p>' +
-        '<ul class="hint" style="margin:10px 0 0;padding-left:18px;line-height:1.55">' +
-        "<li>До 80 генераций изображений в час (вместо 20) — больше вариантов обложек</li>" +
-        "<li>Приоритетная обработка задач</li>" +
-        "<li>История генераций привязана к аккаунту</li>" +
-        "<li>Поддержка развития проекта и обратная связь с автором</li>" +
-        "<li>Эксклюзивные пресеты и пакеты по запросу</li>" +
-        "</ul>" +
-        '<p class="hint" style="margin:12px 0 0">Напиши на <a href="mailto:kirillovec77@gmail.com?subject=Pro%20plan%20kirillovec">kirillovec77@gmail.com</a> (приоритет) или поддержи на Boosty — после оплаты Pro включается вручную в течение суток.</p>' +
-        '<div class="row" style="margin-top:12px">' +
-        '<a class="btn primary" href="mailto:kirillovec77@gmail.com?subject=Pro%20plan%20kirillovec" style="font-weight:800">Написать для Pro →</a>' +
-        '<a class="btn ghost" href="https://boosty.to/" target="_blank" rel="noopener">Boosty (альтернатива)</a>' +
-        "</div></div>";
-  panel.innerHTML =
-    '<div class="card">' +
-    '<div class="profile-email">' +
-    escapeHtml(user.email || "") +
-    badge +
-    planBadge +
-    "</div>" +
-    (user.display_name
-      ? '<div style="margin-top:6px;color:var(--muted);font-size:14px">' +
-        escapeHtml(user.display_name) +
-        "</div>"
-      : "") +
-    (!verified
-      ? '<p class="hint">Без подтверждения почты действуют гостевые лимиты.</p>' +
-        '<div class="row"><button class="ghost" type="button" id="resend">Отправить письмо снова</button></div>'
-      : "") +
-    proBlock +
-    '<form id="profile" style="margin-top:16px;border:0;padding:0;background:transparent">' +
-    "<label>Имя / ник</label>" +
-    '<input name="display_name" maxlength="40" value="' +
-    escapeAttr(user.display_name || "") +
-    '" placeholder="kirillovec">' +
-    '<div class="row"><button class="ghost" type="submit">Сохранить профиль</button></div>' +
-    "</form>" +
-    '<form id="pw" style="margin-top:8px;border:0;padding:0;background:transparent">' +
-    "<label>Текущий пароль</label>" +
-    '<input name="current" type="password" autocomplete="current-password">' +
-    "<label>Новый пароль</label>" +
-    '<input name="next" type="password" minlength="8" autocomplete="new-password">' +
-    '<div class="row">' +
-    '<button class="primary" type="submit">Сменить пароль</button>' +
-    '<button class="ghost" type="button" id="out">Выйти</button>' +
-    '<a class="btn ghost" href="/studio/">AI Studio</a>' +
-    "</div></form></div>";
-
-  document.getElementById("out").onclick = async () => {
-    await fetch(API + "/api/v1/auth/logout", {
-      method: "POST",
-      credentials: "include"
-    });
-    say("Сессия закрыта.", "ok");
-    loginForm("login");
-  };
-  document.getElementById("pw").onsubmit = async (e) => {
-    e.preventDefault();
-    say("Сохраняем…");
-    try {
-      await post("/api/v1/auth/password", {
-        currentPassword: e.target.current.value,
-        password: e.target.next.value
-      });
-      e.target.reset();
-      say("Пароль изменён.", "ok");
-    } catch (err) {
-      say(err.message, "err");
-    }
-  };
-  document.getElementById("profile").onsubmit = async (e) => {
-    e.preventDefault();
-    say("Сохраняем…");
-    try {
-      const data = await post("/api/v1/auth/profile", {
-        display_name: e.target.display_name.value
-      });
-      say("Профиль обновлён.", "ok");
-      logged(data.user);
-    } catch (err) {
-      say(err.message, "err");
-    }
-  };
+  const badge = verified ? '<span class="badge">почта подтверждена</span>' : '<span class="badge warn">нужно подтвердить почту</span>';
+  const planBadge = plan === "pro" ? '<span class="badge" style="background:#2a3a2a;color:#b8e0b8;margin-left:6px">Pro</span>' : '<span class="badge" style="background:#2a2430;color:#c9b8e8;margin-left:6px">Free</span>';
+  const proBlock = plan === "pro"
+    ? '<div class="card" id="pro" style="margin-top:14px;border-color:#3a5a3a;background:#121a14"><strong>Pro активен</strong>' + (planUntil ? '<p class="hint" style="margin:6px 0 0">До ' + escapeHtml(String(planUntil).slice(0, 10)) + '</p>' : '') + '<p class="hint" style="margin:8px 0 0">Повышенные лимиты. Спасибо.</p><div class="row" style="margin-top:10px"><a class="btn ghost" href="/studio/">Открыть Studio →</a></div></div>'
+    : '<div class="card" id="pro" style="margin-top:14px;border-color:#655087"><strong>★ Тариф Pro</strong><p class="hint" style="margin:8px 0 0"><strong>от 299 ₽ / мес</strong> · до 4× лимитов, приоритет, поддержка.</p><div class="row" style="margin-top:12px"><a class="btn primary" data-goal="pro_cta" href="/products/">Оформить на /products/ →</a><a class="btn ghost" href="mailto:kirillovec77@gmail.com?subject=Pro%20plan%20kirillovec">Почта</a></div></div>';
+  panel.innerHTML = '<div class="card"><div class="profile-email">' + escapeHtml(user.email || "") + badge + planBadge + '</div>' + (user.display_name ? '<div style="margin-top:6px;color:var(--muted);font-size:14px">' + escapeHtml(user.display_name) + '</div>' : '') + (!verified ? '<p class="hint">Без подтверждения почты — гостевые лимиты.</p><div class="row"><button class="ghost" type="button" id="resend">Отправить письмо снова</button></div>' : '') + proBlock + '<form id="profile" style="margin-top:16px;border:0;padding:0;background:transparent"><label>Имя / ник</label><input name="display_name" maxlength="40" value="' + escapeAttr(user.display_name || "") + '" placeholder="kirillovec"><div class="row"><button class="ghost" type="submit">Сохранить профиль</button></div></form><form id="pw" style="margin-top:8px;border:0;padding:0;background:transparent"><label>Текущий пароль</label><input name="current" type="password" autocomplete="current-password"><label>Новый пароль</label><input name="next" type="password" minlength="8" autocomplete="new-password"><div class="row"><button class="primary" type="submit">Сменить пароль</button><button class="ghost" type="button" id="out">Выйти</button><a class="btn ghost" href="/studio/">AI Studio</a></div></form></div>';
+  document.getElementById("out").onclick = async () => { await fetch(API + "/api/v1/auth/logout", { method: "POST", credentials: "include" }); say("Сессия закрыта.", "ok"); loginForm("login"); };
+  document.getElementById("pw").onsubmit = async (e) => { e.preventDefault(); say("Сохраняем…"); try { await post("/api/v1/auth/password", { currentPassword: e.target.current.value, password: e.target.next.value }); e.target.reset(); say("Пароль изменён.", "ok"); } catch (err) { say(err.message, "err"); } };
+  document.getElementById("profile").onsubmit = async (e) => { e.preventDefault(); say("Сохраняем…"); try { const data = await post("/api/v1/auth/profile", { display_name: e.target.display_name.value }); say("Профиль обновлён.", "ok"); logged(data.user); } catch (err) { say(err.message, "err"); } };
   const resend = document.getElementById("resend");
-  if (resend)
-    resend.onclick = async () => {
-      say("Отправка…");
-      try {
-        const data = await post("/api/v1/auth/resend-verification", {});
-        say(data.message || "Письмо отправлено.", "ok");
-      } catch (err) {
-        say(err.message, "err");
-      }
-    };
+  if (resend) resend.onclick = async () => { say("Отправка…"); try { const data = await post("/api/v1/auth/resend-verification", {}); say(data.message || "Письмо отправлено.", "ok"); } catch (err) { say(err.message, "err"); } };
 }
-
 (async () => {
   if (oauthErr) say("OAuth: " + decodeURIComponent(oauthErr), "err");
-  if (resetToken) {
-    resetForm();
-    return;
-  }
+  if (resetToken) { resetForm(); return; }
   if (verifyToken) {
     say("Подтверждаем почту…");
-    try {
-      const data = await post("/api/v1/auth/verify", { token: verifyToken });
-      history.replaceState({}, "", "/account/");
-      say("Почта подтверждена.", "ok");
-      logged(data.user);
-      return;
-    } catch (err) {
-      say(err.message, "err");
-    }
+    try { const data = await post("/api/v1/auth/verify", { token: verifyToken }); history.replaceState({}, "", "/account/"); say("Почта подтверждена.", "ok"); logged(data.user); return; }
+    catch (err) { say(err.message, "err"); }
   }
-  try {
-    const data = await get("/api/v1/auth/me");
-    if (data.user) {
-      logged(data.user);
-      return;
-    }
-  } catch (e) {
-    say("API сейчас недоступен.", "err");
-  }
+  try { const data = await get("/api/v1/auth/me"); if (data.user) { logged(data.user); return; } } catch (e) { say("API сейчас недоступен.", "err"); }
   authChoice();
 })();
 </script>
