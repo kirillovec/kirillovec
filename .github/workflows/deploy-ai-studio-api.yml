@@ -1,4 +1,5 @@
 name: Deploy AI Studio API
+# Public hostname provisioning is idempotent; DNS and Worker Routes permissions are required.
 
 on:
   workflow_dispatch:
