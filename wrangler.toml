@@ -26,9 +26,6 @@ database_name = "kirillovec-ai-studio"
 database_id = "REPLACE_WITH_D1_DATABASE_ID"
 migrations_dir = "migrations"
 
-[[r2_buckets]]
-binding = "R2"
-bucket_name = "kirillovec-ai-studio-assets"
 
 [[send_email]]
 name = "EMAIL"
