@@ -20,6 +20,8 @@
       });
       const data = await res.json().catch(() => ({}));
       const plan = data.plan || (data.guest ? "guest" : "free");
+      const billing = !data.guest ? await fetch(apiBase + "/api/v1/billing/me", { credentials: "include", cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null) : null;
+      const credits = billing?.user?.credits ?? data.credits ?? 0;
       const img = (data.limits && data.limits.image) || {};
       const remaining = typeof img.remaining === "number" ? img.remaining : null;
       const max = img.max;
@@ -28,10 +30,10 @@
       banner.style.display = "flex";
       banner.classList.remove("warn", "pro");
 
-      if (plan === "pro") {
+      if (plan === "pro" || plan === "pro_plus") {
         banner.classList.add("pro");
         text.innerHTML =
-          "<strong>Pro</strong> · изображения: " +
+          "<strong>" + (plan === "pro_plus" ? "Pro+" : "Pro") + "</strong> · " + credits + " кредитов · изображения: " +
           (remaining != null ? remaining + " из " + max : "до " + max) +
           " / " +
           (windowSec >= 86400 ? "сутки" : "час");
@@ -52,7 +54,7 @@
       } else {
         if (remaining != null && remaining <= 3) banner.classList.add("warn");
         text.innerHTML =
-          "<strong>Free</strong> · осталось: " +
+          "<strong>Free</strong> · " + credits + " кредитов · осталось: " +
           (remaining != null ? remaining : "—") +
           " / " +
           (max || 20) +
