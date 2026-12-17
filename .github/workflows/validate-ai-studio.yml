@@ -68,6 +68,17 @@ jobs:
             [ -f "$file" ] && node --check "$file"
           done
 
+      - name: Test generated paid ZIP archives
+        run: |
+          node --input-type=module -e 'import { writeFileSync } from "node:fs"; import { zipForProduct } from "./src/digital-products.js"; for (const product of ["pack_release","pack_nizko","pack_covers","pack_covers50","pack_release_plus"]) { const zip=zipForProduct(product); if (!zip || new DataView(zip.buffer, zip.byteOffset).getUint32(0,true)!==0x04034b50) throw new Error("Invalid ZIP: "+product); writeFileSync("/tmp/"+product+".zip",zip); }'
+          python3 - <<'PY'
+          import glob, zipfile
+          for path in glob.glob("/tmp/pack_*.zip"):
+              with zipfile.ZipFile(path) as archive:
+                  assert archive.namelist(), path
+                  assert archive.testzip() is None, path
+          PY
+
       - name: Validate sitemap and structured data
         run: |
           python3 - <<'PY'
