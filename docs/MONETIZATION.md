@@ -57,6 +57,7 @@ Set Worker secrets (never commit these to Git):
 
 - `YOOKASSA_SHOP_ID`
 - `YOOKASSA_SECRET_KEY`
+- `YOOKASSA_VAT_CODE` — numeric receipt VAT code selected for the seller's actual tax regime (1–10); do not guess this value.
 - `RESEND_API_KEY` (verification, password reset and purchase emails)
 - OAuth secrets only for providers actually enabled.
 
@@ -90,7 +91,7 @@ Verify in Cloudflare D1 that both migrations are applied before testing paid che
 
 Code and CI do not prove a real charge can be collected. Before accepting production payments:
 
-1. Configure valid YooKassa shop credentials and receipt/tax settings for the legal seller.
+1. Configure valid YooKassa shop credentials and the correct `YOOKASSA_VAT_CODE` for the legal seller. Checkout stays disabled until all three are present.
 2. Configure Resend and verify the sender domain.
 3. Confirm API routes are not behind Cloudflare Access.
 4. Make a real low-value test payment and verify webhook, plan/credit grant, email and download.
