@@ -4,7 +4,8 @@ compatibility_date = "2026-10-15"
 workers_dev = false
 
 [vars]
-ACCESS_REQUIRED = "false"\nADMIN_EMAILS = "kirillovec77@gmail.com"
+ACCESS_REQUIRED = "false"
+ADMIN_EMAILS = "kirillovec77@gmail.com"
 MAX_JOBS_PER_HOUR = "1"
 MAX_MUSIC_PER_HOUR = "10"
 ALLOWED_ORIGINS = "https://kirillovec.ru,https://www.kirillovec.ru"
@@ -25,10 +26,9 @@ database_name = "kirillovec-ai-studio"
 database_id = "REPLACE_WITH_D1_DATABASE_ID"
 migrations_dir = "migrations"
 
-# Optional R2 for image history:
-# [[r2_buckets]]
-# binding = "R2"
-# bucket_name = "kirillovec-music"
+[[r2_buckets]]
+binding = "R2"
+bucket_name = "kirillovec-ai-studio-assets"
 
 [[send_email]]
 name = "EMAIL"
