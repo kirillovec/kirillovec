@@ -32,8 +32,12 @@ export async function createPayment(request, env, identity) {
   if (!identity || identity.guest) return { error: "AUTH_REQUIRED", message: "Для покупки войди или создай бесплатный аккаунт.", status: 401 };
   const shopId = secret(env, "YOOKASSA_SHOP_ID"), secretKey = secret(env, "YOOKASSA_SECRET_KEY");
   const vatCode = Number(env.YOOKASSA_VAT_CODE);
-  if (!shopId.present || !secretKey.present || !Number.isInteger(vatCode) || vatCode < 1 || vatCode > 12)
-    return { error: "PAYMENT_NOT_CONFIGURED", message: "Для приёма платежей настрой ЮKassa и YOOKASSA_VAT_CODE согласно налоговому режиму продавца.", status: 503 };
+  const taxSystemCode = Number(env.YOOKASSA_TAX_SYSTEM_CODE);
+  const measure = String(env.YOOKASSA_MEASURE || "piece");
+  const validMeasures = new Set(["piece","gram","kilogram","ton","centimeter","decimeter","meter","square_centimeter","square_decimeter","square_meter","milliliter","liter","cubic_meter","kilowatt_hour","gigacalorie","day","hour","minute","second","kilobyte","megabyte","gigabyte","terabyte","another"]);
+  if (!shopId.present || !secretKey.present || !Number.isInteger(vatCode) || vatCode < 1 || vatCode > 12 ||
+      !Number.isInteger(taxSystemCode) || taxSystemCode < 1 || taxSystemCode > 6 || !validMeasures.has(measure))
+    return { error: "PAYMENT_NOT_CONFIGURED", message: "Настрой ключи ЮKassa, YOOKASSA_VAT_CODE и YOOKASSA_TAX_SYSTEM_CODE по налоговому режиму продавца.", status: 503 };
 
   const body = await request.json().catch(() => ({}));
   const productCode = String(body.product || "").trim();
@@ -60,12 +64,13 @@ export async function createPayment(request, env, identity) {
     description: item.name + " — kirillovec",
     metadata: { order_id: orderId, product: productCode, user_id: user.id },
     receipt: {
+      tax_system_code: taxSystemCode,
       customer: { email },
       items: [{
         description: item.name, quantity: "1.00",
         amount: { value: item.amount.toFixed(2), currency: "RUB" },
-        vat_code: vatCode, payment_mode: "full_payment",
-        payment_subject: item.type === "subscription" ? "service" : "commodity"
+        vat_code: vatCode, measure, payment_mode: "full_payment",
+        payment_subject: item.type === "subscription" || item.type === "credits" ? "service" : "commodity"
       }]
     }
   };
