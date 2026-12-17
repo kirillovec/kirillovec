@@ -52,6 +52,7 @@ jobs:
           echo "::add-mask::$CLOUDFLARE_ACCOUNT_ID"
           echo "::add-mask::$D1_DATABASE_ID"
           printf 'CLOUDFLARE_API_TOKEN=%s\n' "$TOKEN" >> "$GITHUB_ENV"
+          export TOKEN
           python3 - <<'PY'
           import json, os, urllib.request, urllib.error
           token = os.environ["TOKEN"]
