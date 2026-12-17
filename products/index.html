@@ -31,6 +31,8 @@ input[type=email]{flex:1;min-width:200px;background:#0f0f13;border:1px solid var
 .badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:#2a2340;color:var(--accent);margin-left:6px}
 #payMsg{font-size:13px;color:var(--muted);margin-top:8px;min-height:1.2em}
 </style>
+<script src="/js/metrika.js" defer></script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114683003" style="position:absolute;left:-9999px;" alt="" /></div></noscript>
 </head>
 <body>
 <div class="wrap">
@@ -138,7 +140,7 @@ input[type=email]{flex:1;min-width:200px;background:#0f0f13;border:1px solid var
 
 <div class="cta">
   <strong>Бесплатный старт + рассылка пресетов</strong>
-  <p style="margin:8px 0;color:var(--muted);font-size:14px">Оставь email — пришлю один готовый Style + Lyrics и иногда новые пресеты. Без спама. На сайте уже 13+ бесплатных примеров.</p>
+  <p style="margin:8px 0;color:var(--muted);font-size:14px">Оставь email — пришлю один готовый Style + Lyrics и иногда новые пресеты. Без спама.</p>
   <form id="leadForm" class="form-row">
     <input type="email" id="leadEmail" placeholder="твой@email.com" required>
     <button type="submit" class="btn primary">Получить бесплатный пакет</button>
@@ -150,7 +152,7 @@ input[type=email]{flex:1;min-width:200px;background:#0f0f13;border:1px solid var
 </div>
 
 <p id="payMsg"></p>
-<p class="note">Оплата: при наличии ключей ЮKassa — мгновенный редирект на оплату. Иначе используй кнопку «Почта / Boosty». После оплаты Pro активируется автоматически (если webhook настроен); цифровые пакеты доставляются письмом или через R2.</p>
+<p class="note">Оплата: при наличии ключей ЮKassa — мгновенный редирект. Иначе — «Почта / Boosty». Счётчик Метрики 114683003, цели lead_free_pack и pay_click.</p>
 </div>
 <script>
 const API = "https://api.kirillovec.ru";
@@ -159,6 +161,7 @@ const msg = document.getElementById("payMsg");
 async function pay(product) {
   const email = prompt("Email для чека и доставки / активации:");
   if (!email || !email.includes("@")) { msg.textContent = "Нужен email."; return; }
+  if (window.koGoal) window.koGoal("pay_click", { product: product });
   msg.textContent = "Создаём платёж…";
   document.querySelectorAll("[data-pay]").forEach(b => b.disabled = true);
   try {
@@ -175,7 +178,7 @@ async function pay(product) {
       return;
     }
     if (data.error === "PAYMENT_NOT_CONFIGURED") {
-      msg.textContent = "ЮKassa ещё не подключена. Используй кнопку «Почта / Boosty» ниже карточки.";
+      msg.textContent = "ЮKassa ещё не подключена. Используй кнопку «Почта / Boosty».";
     } else {
       msg.textContent = data.message || data.error || "Не удалось создать платёж.";
     }
@@ -203,7 +206,10 @@ document.getElementById("leadForm").addEventListener("submit", async (e) => {
     });
     const data = await r.json();
     leadMsg.textContent = data.message || (data.ok ? "Готово!" : (data.error || "Ошибка"));
-    if (data.ok) e.target.reset();
+    if (data.ok) {
+      if (window.koGoal) window.koGoal("lead_free_pack");
+      e.target.reset();
+    }
   } catch {
     leadMsg.textContent = "Не удалось. Напиши на kirillovec77@gmail.com с темой «Бесплатный пакет».";
   }
