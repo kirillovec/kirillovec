@@ -1,3 +1,4 @@
+// Deployment trigger: validate normalized Cloudflare token and public API provisioning.
 /**
  * kirillovec AI Studio API — Cloudflare Workers
  * Image: FLUX.1 Schnell · Music: Suno · Auth · Payments
