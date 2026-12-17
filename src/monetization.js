@@ -90,10 +90,11 @@ export async function handleMonetization(request, env, path, identity) {
   if (path === "/api/v1/billing/me" && request.method === "GET") {
     if (identity.guest) return json({ error: "AUTH_REQUIRED" }, 401);
     const currentPlan = await env.DB.prepare("SELECT plan,plan_until FROM users WHERE id=?").bind(identity.id).first();
-    if (currentPlan?.plan_until && new Date(currentPlan.plan_until) <= new Date() && currentPlan.plan !== "free") {
+    const expired = !!(currentPlan?.plan_until && new Date(currentPlan.plan_until) <= new Date());
+    if (expired && currentPlan.plan !== "free") {
       await env.DB.prepare("UPDATE users SET plan='free' WHERE id=? AND plan_until<=?").bind(identity.id, now()).run();
     }
-    await ensureDailyCredits(env, identity.id, identity.plan || "free");
+    await ensureDailyCredits(env, identity.id, expired ? "free" : (identity.plan || "free"));
     let user = await env.DB.prepare("SELECT id,email,plan,plan_until,credits,referral_code,created_at FROM users WHERE id = ?").bind(identity.id).first();
     if (user && !user.referral_code) {
       const code = "KIR" + crypto.randomUUID().replace(/-/g, "").slice(0, 9).toUpperCase();
