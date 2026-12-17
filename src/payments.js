@@ -85,15 +85,23 @@ export async function createPayment(request, env, identity) {
 
 async function sendMail(env, to, subject, text) {
   const resend = secret(env, "RESEND_API_KEY");
-  if (!resend.present) return false;
-  try {
-    const r = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: "Bearer " + resend.reveal(), "Content-Type": "application/json" },
-      body: JSON.stringify({ from: "kirillovec <noreply@kirillovec.ru>", to: [to], subject, text })
-    });
-    return r.ok;
-  } catch { return false; }
+  if (resend.present) {
+    try {
+      const r = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + resend.reveal(), "Content-Type": "application/json" },
+        body: JSON.stringify({ from: "kirillovec <noreply@kirillovec.ru>", to: [to], subject, text })
+      });
+      return r.ok;
+    } catch { return false; }
+  }
+  if (env.EMAIL && typeof env.EMAIL.send === "function") {
+    try {
+      await env.EMAIL.send({ to, from: { email: "noreply@kirillovec.ru", name: "kirillovec" }, subject, text });
+      return true;
+    } catch { return false; }
+  }
+  return false;
 }
 
 export async function handleWebhook(request, env) {
