@@ -45,7 +45,7 @@ input[type=email]{flex:1;min-width:200px;background:#0f0f13;border:1px solid var
 </nav>
 
 <h1>Цифровые продукты</h1>
-<p class="lead">Подписки и готовые пакеты Style + Lyrics / обложек. Если ЮKassa подключена — оплата в один клик; иначе — письмо или Boosty.</p>
+<p class="lead">Подписки, кредиты и цифровые наборы. Для оплаты нужен бесплатный аккаунт: покупки, баланс и история сохраняются в личном кабинете.</p>
 
 <div class="grid2">
 <div class="card pro">
@@ -53,9 +53,9 @@ input[type=email]{flex:1;min-width:200px;background:#0f0f13;border:1px solid var
   <div class="price">299 ₽</div>
   <div class="meta">AI Studio · 80 ген/час · приоритет</div>
   <ul>
-    <li>До 80 генераций изображений в час</li>
+    <li>До 30 генераций изображений в час</li>
     <li>Приоритетная очередь и история</li>
-    <li>Поддержка и эксклюзивные пресеты</li>
+    <li>300 кредитов ежемесячно</li><li>Поддержка и эксклюзивные пресеты</li>
   </ul>
   <button class="btn primary" data-pay="pro_month">Оплатить 299 ₽</button>
   <a class="btn" href="mailto:kirillovec77@gmail.com?subject=Pro%20plan%20kirillovec&body=Хочу%20оформить%20Pro%20на%201%20месяц.%0AEmail%20аккаунта%3A%20">Почта / Boosty</a>
@@ -76,13 +76,13 @@ input[type=email]{flex:1;min-width:200px;background:#0f0f13;border:1px solid var
 </div>
 
 <div class="card plus">
-  <h2>Pro+ — расширенный <span class="badge">скоро</span></h2>
+  <h2>Pro+ — расширенный</h2>
   <div class="price">599 ₽ / мес</div>
   <div class="meta">Выше лимиты · эксклюзивы · приоритетная поддержка</div>
   <ul>
-    <li>До 150 генераций/час и расширенная история</li>
+    <li>До 60 генераций/час · 1000 кредитов в месяц</li>
     <li>Эксклюзивные пресеты и ранний доступ к новым инструментам</li>
-    <li>Приоритетная поддержка от автора</li>
+    <li>1000 кредитов ежемесячно</li><li>Приоритетная поддержка от автора</li>
   </ul>
   <button class="btn primary" data-pay="pro_plus_month">Оплатить 599 ₽</button>
   <a class="btn" href="mailto:kirillovec77@gmail.com?subject=Pro%2B%20kirillovec&body=Хочу%20Pro%2B.%0AEmail%3A%20">Почта / Boosty</a>
@@ -152,41 +152,28 @@ input[type=email]{flex:1;min-width:200px;background:#0f0f13;border:1px solid var
 </div>
 
 <p id="payMsg"></p>
-<p class="note">Оплата: при наличии ключей ЮKassa — мгновенный редирект. Иначе — «Почта / Boosty». Счётчик Метрики 114683003, цели lead_free_pack и pay_click.</p>
+<p class="note">Оплата через ЮKassa. После подтверждения платежа тариф и кредиты активируются автоматически, цифровые наборы появляются в личном кабинете. Счётчик Метрики 114683003.</p>
 </div>
 <script>
 const API = "https://api.kirillovec.ru";
 const msg = document.getElementById("payMsg");
 
 async function pay(product) {
-  const email = prompt("Email для чека и доставки / активации:");
-  if (!email || !email.includes("@")) { msg.textContent = "Нужен email."; return; }
-  if (window.koGoal) window.koGoal("pay_click", { product: product });
-  msg.textContent = "Создаём платёж…";
+  if (window.koGoal) window.koGoal("pay_click", { product });
+  msg.textContent = "Проверяем аккаунт и создаём платёж…";
   document.querySelectorAll("[data-pay]").forEach(b => b.disabled = true);
   try {
+    const me = await fetch(API + "/api/v1/auth/me", { credentials: "include", cache: "no-store" }).then(r => r.json());
+    if (!me.user) { location.href = "/account/?next=%2Fproducts%2F"; return; }
     const r = await fetch(API + "/api/v1/payments/create", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ product, email: email.trim() }),
-      credentials: "include"
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ product }), credentials: "include"
     });
     const data = await r.json();
-    if (data.confirmation_url) {
-      msg.textContent = "Переходим к оплате…";
-      location.href = data.confirmation_url;
-      return;
-    }
-    if (data.error === "PAYMENT_NOT_CONFIGURED") {
-      msg.textContent = "ЮKassa ещё не подключена. Используй кнопку «Почта / Boosty».";
-    } else {
-      msg.textContent = data.message || data.error || "Не удалось создать платёж.";
-    }
-  } catch (e) {
-    msg.textContent = "Сеть недоступна. Используй оплату через почту.";
-  } finally {
-    document.querySelectorAll("[data-pay]").forEach(b => b.disabled = false);
-  }
+    if (data.confirmation_url) { msg.textContent = "Переходим к оплате…"; location.href = data.confirmation_url; return; }
+    msg.textContent = data.message || data.error || "Не удалось создать платёж.";
+  } catch (e) { msg.textContent = "API недоступен. Попробуй позже."; }
+  finally { document.querySelectorAll("[data-pay]").forEach(b => b.disabled = false); }
 }
 
 document.querySelectorAll("[data-pay]").forEach(btn => {
