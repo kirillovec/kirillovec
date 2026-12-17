@@ -179,17 +179,25 @@ export default {
         const workersAI = Boolean(env.AI);
         const suno = env.ENABLE_PAID_SUNO_API === "true" && Boolean(secret(env, "SUNO_API_KEY").present);
         const capabilityIdentity = await getIdentity(request, env);
-        if (!capabilityIdentity.guest) await ensureDailyCredits(env, capabilityIdentity.id, capabilityIdentity.plan || "free");
+        let creditBalance = Number(capabilityIdentity.credits || 0);
+        if (!capabilityIdentity.guest) {
+          await ensureDailyCredits(env, capabilityIdentity.id, capabilityIdentity.plan || "free");
+          const wallet = await env.DB.prepare("SELECT credits FROM users WHERE id=?").bind(capabilityIdentity.id).first();
+          creditBalance = Number(wallet?.credits || 0);
+        }
         const jLim = jobLimits(env, capabilityIdentity);
         const mLim = musicLimits(env, capabilityIdentity);
         const yookassa = secret(env, "YOOKASSA_SHOP_ID").present && secret(env, "YOOKASSA_SECRET_KEY").present;
         return response(request, env, {
+          guest: capabilityIdentity.guest,
+          plan: capabilityIdentity.guest ? "guest" : (capabilityIdentity.plan || "free"),
+          credits: creditBalance,
           image: { enabled: workersAI, model: workersAI ? "@cf/black-forest-labs/flux-1-schnell" : null, provider: workersAI ? "workers-ai" : null, imageToImage: workersAI, imageToImageModel: workersAI ? "@cf/black-forest-labs/flux-2-klein-4b" : null },
           music: { enabled: suno, provider: suno ? "sunoapi.org" : null, model: "V6" },
           video: { enabled: false },
           upload: { enabled: true, maxBytes: 4 * 1024 * 1024 },
           payments: { yookassa },
-          limits: { guest: capabilityIdentity.guest, plan: capabilityIdentity.plan || "free", credits: capabilityIdentity.credits || 0, image: { max: jLim.max, windowSeconds: jLim.window }, music: { max: mLim.max, windowSeconds: mLim.window } }
+          limits: { guest: capabilityIdentity.guest, plan: capabilityIdentity.guest ? "guest" : (capabilityIdentity.plan || "free"), credits: creditBalance, image: { max: jLim.max, windowSeconds: jLim.window }, music: { max: mLim.max, windowSeconds: mLim.window } }
         });
       }
 
