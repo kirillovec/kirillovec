@@ -175,8 +175,8 @@ export async function handleAuth(request, env, path) {
       return json({ user: publicUser(user), message: mailed ? "Аккаунт создан. Проверь почту." : "Аккаунт создан." }, 201, { ...corsHeaders(request, env), "Set-Cookie": cookie });
     }
     let user;
-    try { user = await env.DB.prepare("SELECT id, email, password_hash, email_verified, display_name FROM users WHERE email = ?").bind(email).first(); }
-    catch { user = await env.DB.prepare("SELECT id, email, password_hash FROM users WHERE email = ?").bind(email).first(); }
+    try { user = await env.DB.prepare("SELECT id,email,password_hash,email_verified,display_name,plan,plan_until,credits,referral_code FROM users WHERE email = ?").bind(email).first(); }
+    catch { user = await env.DB.prepare("SELECT id,email,password_hash,plan,plan_until,credits,referral_code FROM users WHERE email = ?").bind(email).first(); }
     if (!user || !(await verifyPassword(password, user.password_hash)))
       return response(request, env, { error: "INVALID_CREDENTIALS", message: "Неверный email или пароль." }, 401);
     const cookie = await issueSession(env, user.id);
@@ -323,12 +323,12 @@ export function jobLimits(env, identity) {
   if (identity.guest) return { max: 1, window: 86400, label: "1 генерация в сутки без регистрации. Создай аккаунт." };
   const plan = identity.plan || "free";
   const max = plan === "pro_plus" ? 60 : plan === "pro" ? 30 : 5;
-  return { max: Number(env.MAX_JOBS_PER_HOUR || max), window: 3600, label: "Лимит генераций на час." };
+  return { max, window: 3600, label: "Лимит генераций на час." };
 }
 export function musicLimits(env, identity) {
   if (identity.guest) return { max: 1, window: 86400, label: "1 трек в сутки без регистрации. Создай аккаунт." };
   const plan = identity.plan || "free";
   const max = plan === "pro_plus" ? 30 : plan === "pro" ? 15 : 3;
-  return { max: Number(env.MAX_MUSIC_PER_HOUR || max), window: 3600, label: "Лимит генерации треков на час." };
+  return { max, window: 3600, label: "Лимит генерации треков на час." };
 }
 export { rateLimit };
