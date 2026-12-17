@@ -24,7 +24,8 @@ jobs:
           node --check studio/auth-banner.js
       - name: Verify required files
         run: |
-          test -s studio/index.html\n          test -s admin/index.html
+          test -s studio/index.html
+          test -s admin/index.html
           test -s studio/config.js
           test -s studio/app.js
           test -s studio/suno-tools.js
