@@ -1,4 +1,5 @@
 /** Auth module for kirillovec AI Studio */
+import { grantCredits, recordEvent } from "./monetization.js";
 function secret(env, key) {
   const value = typeof env?.[key] === "string" ? env[key] : "";
   return Object.freeze({ present: value.length > 0, reveal() { return value; }, toString() { return ""; }, valueOf() { return ""; }, toJSON() { return null; } });
@@ -66,7 +67,8 @@ async function rateLimit(env, identity, bucket, max, windowSeconds) {
 }
 export function publicUser(u) {
   if (!u) return null;
-  return { id: u.id, email: u.email, email_verified: !!(u.email_verified === 1 || u.email_verified === true), display_name: u.display_name || null };
+  const expired = u.plan_until && new Date(u.plan_until) <= new Date();
+  return { id: u.id, email: u.email, email_verified: !!(u.email_verified === 1 || u.email_verified === true), display_name: u.display_name || null, plan: expired ? "free" : (u.plan || "free"), plan_until: u.plan_until || null, credits: Number(u.credits || 0), referral_code: u.referral_code || null };
 }
 export async function getIdentity(request, env) {
   const token = readCookie(request, "ko_session");
@@ -74,12 +76,13 @@ export async function getIdentity(request, env) {
   const hash = await sha256hex(token);
   let row = null;
   try {
-    row = await env.DB.prepare("SELECT s.user_id AS id, u.email, u.email_verified, u.display_name FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?").bind(hash, now()).first();
+    row = await env.DB.prepare("SELECT s.user_id AS id, u.email, u.email_verified, u.display_name, u.plan, u.plan_until, u.credits, u.referral_code, u.role FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?").bind(hash, now()).first();
   } catch {
     row = await env.DB.prepare("SELECT s.user_id AS id, u.email FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?").bind(hash, now()).first();
   }
   if (!row) return { guest: true, subject: "guest:" + clientIp(request) };
-  return { guest: false, id: row.id, email: row.email, email_verified: !!(row.email_verified === 1 || row.email_verified === true), display_name: row.display_name || null, subject: "user:" + row.id };
+  const expired = row.plan_until && new Date(row.plan_until) <= new Date();
+  return { guest: false, id: row.id, email: row.email, email_verified: !!(row.email_verified === 1 || row.email_verified === true), display_name: row.display_name || null, plan: expired ? "free" : (row.plan || "free"), plan_until: row.plan_until || null, credits: Number(row.credits || 0), referral_code: row.referral_code || null, role: row.role || "user", subject: "user:" + row.id };
 }
 async function issueSession(env, userId) {
   const token = b64url(crypto.getRandomValues(new Uint8Array(32)));
@@ -138,7 +141,8 @@ export async function handleAuth(request, env, path) {
   if (path === "/api/v1/auth/me" && request.method === "GET") {
     const identity = await getIdentity(request, env);
     if (identity.guest) return response(request, env, { user: null });
-    return response(request, env, { user: publicUser({ id: identity.id, email: identity.email, email_verified: identity.email_verified, display_name: identity.display_name }) });
+    const user = await env.DB.prepare("SELECT id,email,email_verified,display_name,plan,plan_until,credits,referral_code FROM users WHERE id=?").bind(identity.id).first();
+    return response(request, env, { user: publicUser(user) });
   }
   if (path === "/api/v1/auth/logout" && request.method === "POST") {
     const token = readCookie(request, "ko_session");
@@ -158,11 +162,17 @@ export async function handleAuth(request, env, path) {
       if (exists) return response(request, env, { error: "EMAIL_TAKEN", message: "Такая почта уже зарегистрирована." }, 409);
       const userId = id();
       const ph = await hashPassword(password);
-      try { await env.DB.prepare("INSERT INTO users (id, email, password_hash, email_verified, created_at) VALUES (?, ?, ?, 0, ?)").bind(userId, email, ph, now()).run(); }
-      catch { await env.DB.prepare("INSERT INTO users (id, email, password_hash, created_at) VALUES (?, ?, ?, ?)").bind(userId, email, ph, now()).run(); }
+      await env.DB.prepare("INSERT INTO users (id,email,password_hash,email_verified,created_at) VALUES (?,?,?,0,?)").bind(userId,email,ph,now()).run();
+      const referralCode = "KIR" + crypto.randomUUID().replace(/-/g, "").slice(0, 9).toUpperCase();
+      const invitedByCode = String(body.referralCode || "").trim().toUpperCase().slice(0, 24);
+      const referrer = invitedByCode ? await env.DB.prepare("SELECT id FROM users WHERE referral_code=?").bind(invitedByCode).first() : null;
+      await env.DB.prepare("UPDATE users SET referral_code=?,referred_by=? WHERE id=?").bind(referralCode, referrer && referrer.id !== userId ? referrer.id : null, userId).run();
+      await grantCredits(env, userId, 5, "Стартовые кредиты", "welcome", userId);
+      await recordEvent(env, "registration", userId, "email", { referred: !!referrer });
       const cookie = await issueSession(env, userId);
       const mailed = await createVerifyToken(env, userId, email);
-      return json({ user: publicUser({ id: userId, email, email_verified: 0, display_name: null }), message: mailed ? "Аккаунт создан. Проверь почту." : "Аккаунт создан." }, 201, { ...corsHeaders(request, env), "Set-Cookie": cookie });
+      const user = await env.DB.prepare("SELECT id,email,email_verified,display_name,plan,plan_until,credits,referral_code FROM users WHERE id=?").bind(userId).first();
+      return json({ user: publicUser(user), message: mailed ? "Аккаунт создан. Проверь почту." : "Аккаунт создан." }, 201, { ...corsHeaders(request, env), "Set-Cookie": cookie });
     }
     let user;
     try { user = await env.DB.prepare("SELECT id, email, password_hash, email_verified, display_name FROM users WHERE email = ?").bind(email).first(); }
@@ -179,7 +189,7 @@ export async function handleAuth(request, env, path) {
     const name = String(body.display_name || "").trim().slice(0, 40);
     try { await env.DB.prepare("UPDATE users SET display_name = ? WHERE id = ?").bind(name || null, identity.id).run(); }
     catch { return response(request, env, { error: "SCHEMA", message: "Нужна миграция 0004." }, 503); }
-    const user = await env.DB.prepare("SELECT id, email, email_verified, display_name FROM users WHERE id = ?").bind(identity.id).first();
+    const user = await env.DB.prepare("SELECT id,email,email_verified,display_name,plan,plan_until,credits,referral_code FROM users WHERE id=?").bind(identity.id).first();
     return response(request, env, { user: publicUser(user) });
   }
   if (path === "/api/v1/auth/password" && request.method === "POST") {
@@ -283,7 +293,7 @@ export async function handleAuth(request, env, path) {
     try {
       const profile = await exchangeOAuth(env, provider, code);
       if (!profile.email) throw new Error("no_email");
-      let user = await env.DB.prepare("SELECT id, email, email_verified, display_name FROM users WHERE email = ?").bind(profile.email.toLowerCase()).first();
+      let user = await env.DB.prepare("SELECT id,email,email_verified,display_name,plan,plan_until,credits,referral_code FROM users WHERE email=?").bind(profile.email.toLowerCase()).first();
       if (!user) {
         const userId = id();
         const ph = await hashPassword(b64url(crypto.getRandomValues(new Uint8Array(24))));
@@ -292,7 +302,11 @@ export async function handleAuth(request, env, path) {
         } catch {
           await env.DB.prepare("INSERT INTO users (id, email, password_hash, created_at) VALUES (?, ?, ?, ?)").bind(userId, profile.email.toLowerCase(), ph, now()).run();
         }
-        user = { id: userId, email: profile.email.toLowerCase(), email_verified: 1, display_name: profile.name || null };
+        const referralCode = "KIR" + crypto.randomUUID().replace(/-/g, "").slice(0, 9).toUpperCase();
+        await env.DB.prepare("UPDATE users SET referral_code=? WHERE id=?").bind(referralCode,userId).run();
+        await grantCredits(env,userId,5,"Стартовые кредиты","welcome",userId);
+        await recordEvent(env,"registration",userId,provider,{});
+        user = { id: userId, email: profile.email.toLowerCase(), email_verified: 1, display_name: profile.name || null, plan:"free", credits:5, referral_code:referralCode };
       } else {
         try { await env.DB.prepare("UPDATE users SET email_verified = 1, oauth_provider = ?, oauth_subject = ? WHERE id = ?").bind(provider, profile.sub || null, user.id).run(); } catch {}
       }
@@ -307,10 +321,14 @@ export async function handleAuth(request, env, path) {
 
 export function jobLimits(env, identity) {
   if (identity.guest) return { max: 1, window: 86400, label: "1 генерация в сутки без регистрации. Создай аккаунт." };
-  return { max: Number(env.MAX_JOBS_PER_HOUR || 20), window: 3600, label: "Лимит генераций на час." };
+  const plan = identity.plan || "free";
+  const max = plan === "pro_plus" ? 60 : plan === "pro" ? 30 : 5;
+  return { max: Number(env.MAX_JOBS_PER_HOUR || max), window: 3600, label: "Лимит генераций на час." };
 }
 export function musicLimits(env, identity) {
   if (identity.guest) return { max: 1, window: 86400, label: "1 трек в сутки без регистрации. Создай аккаунт." };
-  return { max: Number(env.MAX_MUSIC_PER_HOUR || 10), window: 3600, label: "Лимит генерации треков на час." };
+  const plan = identity.plan || "free";
+  const max = plan === "pro_plus" ? 30 : plan === "pro" ? 15 : 3;
+  return { max: Number(env.MAX_MUSIC_PER_HOUR || max), window: 3600, label: "Лимит генерации треков на час." };
 }
 export { rateLimit };
