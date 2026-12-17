@@ -91,25 +91,34 @@ jobs:
               data = json.dumps(payload).encode() if payload is not None else None
               req = urllib.request.Request(base + path, data=data, method=method, headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
               try:
-                  with urllib.request.urlopen(req, timeout=20) as res: return json.load(res)
+                  with urllib.request.urlopen(req, timeout=20) as res:
+                      result = json.load(res)
               except urllib.error.HTTPError as error:
-                  raise SystemExit(f"Cloudflare API {method} {path} returned HTTP {error.code}; verify Zone DNS Read/Edit and Workers Routes Read/Edit token scopes")
+                  detail = error.read().decode("utf-8", "replace")[:600]
+                  raise SystemExit(f"Cloudflare API {method} {path}: HTTP {error.code}. Check token scope and zone resources. Response: {detail}")
+              if not result.get("success"):
+                  raise SystemExit(f"Cloudflare API {method} {path} failed: " + json.dumps(result.get("errors", []))[:800])
+              return result
           zones = call("GET", "/zones?name=kirillovec.ru&status=active")
-          if not zones.get("success") or not zones.get("result"): raise SystemExit("Cloudflare zone kirillovec.ru is not accessible to this API token")
+          if not zones.get("result"): raise SystemExit("Zone kirillovec.ru not found or token lacks Zone:Read.")
           zone = zones["result"][0]["id"]
           records = call("GET", f"/zones/{zone}/dns_records?name=api.kirillovec.ru")
-          if not records.get("success"): raise SystemExit("Cannot read api.kirillovec.ru DNS records")
           address_records = [r for r in records["result"] if r.get("type") in ("A","AAAA","CNAME")]
+          if len(address_records) > 1:
+              raise SystemExit("Multiple A/AAAA/CNAME records exist for api.kirillovec.ru. Resolve duplicates manually; workflow will not delete DNS records.")
+          desired = {"type":"CNAME","name":"api","content":"kirillovec.ru","ttl":1,"proxied":True}
           if not address_records:
-              result = call("POST", f"/zones/{zone}/dns_records", {"type":"CNAME","name":"api","content":"kirillovec.ru","ttl":1,"proxied":True})
-              if not result.get("success"): raise SystemExit("Could not create proxied api DNS record: "+json.dumps(result.get("errors",[])))
-              print("Created proxied api.kirillovec.ru CNAME")
+              call("POST", f"/zones/{zone}/dns_records", desired)
+              print("Created proxied api.kirillovec.ru CNAME -> kirillovec.ru")
           else:
-              for record in address_records:
-                  if not record.get("proxied"):
-                      result = call("PATCH", f"/zones/{zone}/dns_records/{record['id']}", {"proxied":True})
-                      if not result.get("success"): raise SystemExit("Could not enable proxy for api DNS record")
-              print("api.kirillovec.ru DNS record exists and is proxied")
+              record = address_records[0]
+              if record.get("type") != "CNAME":
+                  raise SystemExit(f"api.kirillovec.ru currently has {record.get('type')} record. Review it in Cloudflare DNS and replace it with a proxied CNAME to kirillovec.ru; workflow will not delete an existing A/AAAA record.")
+              if record.get("content") != "kirillovec.ru" or not record.get("proxied"):
+                  call("PATCH", f"/zones/{zone}/dns_records/{record['id']}", desired)
+                  print("Repaired api.kirillovec.ru CNAME target/proxy settings")
+              else:
+                  print("api.kirillovec.ru CNAME already matches the desired proxied target")
           PY
 
       - name: Bind public API hostname to Worker
@@ -124,22 +133,28 @@ jobs:
               data = json.dumps(payload).encode() if payload is not None else None
               req = urllib.request.Request(base + path, data=data, method=method, headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
               try:
-                  with urllib.request.urlopen(req, timeout=20) as res: return json.load(res)
+                  with urllib.request.urlopen(req, timeout=20) as res:
+                      result = json.load(res)
               except urllib.error.HTTPError as error:
-                  raise SystemExit(f"Cloudflare API {method} {path} returned HTTP {error.code}; verify Zone DNS Read/Edit and Workers Routes Read/Edit token scopes")
+                  detail = error.read().decode("utf-8", "replace")[:600]
+                  raise SystemExit(f"Cloudflare API {method} {path}: HTTP {error.code}. Check Zone:Read and Workers Routes:Read/Write for kirillovec.ru. Response: {detail}")
+              if not result.get("success"):
+                  raise SystemExit(f"Cloudflare API {method} {path} failed: " + json.dumps(result.get("errors", []))[:800])
+              return result
           zones = call("GET", "/zones?name=kirillovec.ru&status=active")
-          if not zones.get("success") or not zones.get("result"): raise SystemExit("Cannot access kirillovec.ru zone")
+          if not zones.get("result"): raise SystemExit("Zone kirillovec.ru not found or token lacks Zone:Read.")
           zone = zones["result"][0]["id"]
           pattern, script = "api.kirillovec.ru/*", "kirillovec-ai-studio-api"
           routes = call("GET", f"/zones/{zone}/workers/routes")
-          if not routes.get("success"): raise SystemExit("Cannot list Worker routes")
           existing = next((x for x in routes["result"] if x.get("pattern") == pattern), None)
-          if existing:
-              result = call("PUT", f"/zones/{zone}/workers/routes/{existing['id']}", {"pattern":pattern,"script":script})
+          if existing and existing.get("script") == script:
+              print("Worker route already points to " + script)
+          elif existing:
+              call("PUT", f"/zones/{zone}/workers/routes/{existing['id']}", {"pattern":pattern,"script":script})
+              print("Updated Worker route " + pattern)
           else:
-              result = call("POST", f"/zones/{zone}/workers/routes", {"pattern":pattern,"script":script})
-          if not result.get("success"): raise SystemExit("Could not bind api hostname to Worker: "+json.dumps(result.get("errors",[])))
-          print("Bound api.kirillovec.ru/* to "+script)
+              call("POST", f"/zones/{zone}/workers/routes", {"pattern":pattern,"script":script})
+              print("Created Worker route " + pattern)
           PY
 
       - name: Smoke test public API endpoints
