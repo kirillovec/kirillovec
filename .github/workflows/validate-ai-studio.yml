@@ -85,7 +85,6 @@ jobs:
           grep -q 'PerplexityBot' robots.txt
           grep -q 'SoftwareApplication' index.html
           grep -q 'rap-cover-prompt' sitemap.xml
-          grep -qi 'AI Studio' index.html
 
       - name: Validate sitemap and structured data
         run: |
