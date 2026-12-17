@@ -123,6 +123,7 @@ export default {
       }
 
       if (path === "/api/v1/payments/create" && request.method === "POST") {
+        if (!identity.guest && !(await rateLimit(env, identity, "checkout", 5, 3600))) return response(request, env, { error: "RATE_LIMIT", message: "Слишком много попыток оплаты. Попробуй позже." }, 429);
         const result = await createPayment(request, env, identity);
         const status = result.status || (result.ok ? 200 : 400);
         return response(request, env, result, status);
@@ -135,6 +136,7 @@ export default {
         return response(request, env, { catalog: CATALOG });
       }
       if (path === "/api/v1/leads" && request.method === "POST") {
+        if (!(await rateLimit(env, { subject: "ip:" + (request.headers.get("CF-Connecting-IP") || "unknown") }, "lead", 3, 86400))) return response(request, env, { error: "RATE_LIMIT", message: "Попробуй получить бесплатный пакет завтра." }, 429);
         const result = await captureLead(request, env);
         const status = result.status || (result.ok ? 200 : 400);
         return response(request, env, result, status);
