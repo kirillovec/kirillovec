@@ -31,21 +31,43 @@ jobs:
       - name: Validate required configuration
         env:
           CLOUDFLARE_API_TOKEN_RAW: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
         run: |
           # Cloudflare API tokens are single-line values. Remove accidental
           # line breaks/whitespace introduced when copying the token to GitHub Secrets.
           TOKEN="$(printf '%s' "$CLOUDFLARE_API_TOKEN_RAW" | tr -d '[:space:]')"
+          # Accept accidental wrapping quotes or a copied "Bearer " prefix,
+          # but never silently remove arbitrary characters from a credential.
+          TOKEN="${TOKEN#Bearer }"
+          TOKEN="${TOKEN#bearer }"
+          if [[ "$TOKEN" == \"*\" ]] || [[ "$TOKEN" == \'*\' ]]; then TOKEN="${TOKEN:1:${#TOKEN}-2}"; fi
           test -n "$TOKEN" || (echo "::error::Add repository secret CLOUDFLARE_API_TOKEN" && exit 1)
-          if [ "${#TOKEN}" -lt 20 ]; then
-            echo "::error::CLOUDFLARE_API_TOKEN looks truncated; update the GitHub secret."
+          if [ "${#TOKEN}" -lt 20 ] || ! [[ "$TOKEN" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            echo "::error::CLOUDFLARE_API_TOKEN is not a plain Cloudflare API token. Re-copy the token value itself (not a label, JSON, or Authorization header) into the GitHub secret."
             exit 1
           fi
           echo "::add-mask::$TOKEN"
           echo "::add-mask::$CLOUDFLARE_ACCOUNT_ID"
           echo "::add-mask::$D1_DATABASE_ID"
           printf 'CLOUDFLARE_API_TOKEN=%s\n' "$TOKEN" >> "$GITHUB_ENV"
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          token = os.environ["TOKEN"]
+          request = urllib.request.Request(
+              "https://api.cloudflare.com/client/v4/user/tokens/verify",
+              headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"}
+          )
+          try:
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  result = json.load(response)
+          except urllib.error.HTTPError as error:
+              raise SystemExit(f"Cloudflare token verification failed: HTTP {error.code}. Re-copy the API Token value from Cloudflare and update CLOUDFLARE_API_TOKEN.")
+          if not result.get("success") or result.get("result", {}).get("status") != "active":
+              raise SystemExit("Cloudflare API token is not active. Create/activate a token and update CLOUDFLARE_API_TOKEN.")
+          print("Cloudflare API token format and active status verified.")
+          PY
           test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "::error::Add repository secret CLOUDFLARE_ACCOUNT_ID" && exit 1)
           test -n "$D1_DATABASE_ID" || (echo "::error::Add repository secret D1_DATABASE_ID" && exit 1)
           node --check src/index.js
