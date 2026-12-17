@@ -96,6 +96,17 @@ export default {
       const monetization = await handleMonetization(request, env, path, identity);
       if (monetization) return response(request, env, monetization.body, monetization.status);
 
+      const assetMatch = path.match(/^\/api\/v1\/assets\/([^/]+)$/);
+      if (assetMatch && request.method === "GET") {
+        if (identity.guest || !env.R2) return response(request, env, { error: "ASSET_UNAVAILABLE" }, 404);
+        const jobId = decodeURIComponent(assetMatch[1]);
+        const job = await env.DB.prepare("SELECT id,owner FROM jobs WHERE id=? AND owner=?").bind(jobId, identity.subject).first();
+        if (!job) return response(request, env, { error: "NOT_FOUND" }, 404);
+        const object = await env.R2.get("jobs/" + identity.id + "/" + jobId + ".jpg");
+        if (!object) return response(request, env, { error: "ASSET_NOT_FOUND" }, 404);
+        return new Response(object.body, { status: 200, headers: { ...corsHeaders(request, env), "Content-Type": object.httpMetadata?.contentType || "image/jpeg", "Cache-Control": "private, max-age=300" } });
+      }
+
       const downloadMatch = path.match(/^\/api\/v1\/downloads\/([^/]+)$/);
       if (downloadMatch && request.method === "GET") {
         const result = await handleProductDownload(env, decodeURIComponent(downloadMatch[1]), identity);
@@ -238,7 +249,7 @@ export default {
             const bytes = Uint8Array.from(atob(dataUrl.split(",")[1]), (c) => c.charCodeAt(0));
             const key = "jobs/" + (identity.id || "guest") + "/" + jobId + ".jpg";
             await env.R2.put(key, bytes, { httpMetadata: { contentType: "image/jpeg" } });
-            resultUrl = "r2://" + key;
+            resultUrl = "https://api.kirillovec.ru/api/v1/assets/" + jobId;
           } catch {}
         }
         try {
