@@ -4,7 +4,8 @@
  */
 import { musicGenerate, musicStatus, musicFile } from "./music.js";
 import { handleAuth, getIdentity, jobLimits, musicLimits, rateLimit } from "./auth.js";
-import { createPayment, handleWebhook, captureLead, CATALOG } from "./payments.js";
+import { createPayment, handleWebhook, handleProductDownload, captureLead, CATALOG } from "./payments.js";
+import { handleMonetization, ensureDailyCredits, spendCredits, grantCredits, recordEvent } from "./monetization.js";
 
 function secret(env, key) {
   const value = typeof env?.[key] === "string" ? env[key] : "";
@@ -91,8 +92,19 @@ export default {
       }
       if (path.startsWith("/api/v1/auth/")) return handleAuth(request, env, path);
 
+      const identity = await getIdentity(request, env);
+      const monetization = await handleMonetization(request, env, path, identity);
+      if (monetization) return response(request, env, monetization.body, monetization.status);
+
+      const downloadMatch = path.match(/^\/api\/v1\/downloads\/([^/]+)$/);
+      if (downloadMatch && request.method === "GET") {
+        const result = await handleProductDownload(env, decodeURIComponent(downloadMatch[1]), identity);
+        if (result.zip) return new Response(result.zip, { status: 200, headers: { ...corsHeaders(request, env), "Content-Type": "application/zip", "Content-Disposition": 'attachment; filename="' + result.filename + '"', "Cache-Control": "private, no-store" } });
+        return response(request, env, result, result.status || 400);
+      }
+
       if (path === "/api/v1/payments/create" && request.method === "POST") {
-        const result = await createPayment(request, env);
+        const result = await createPayment(request, env, identity);
         const status = result.status || (result.ok ? 200 : 400);
         return response(request, env, result, status);
       }
@@ -116,12 +128,23 @@ export default {
             message: "API-генерация Suno отключена. Используй ручной режим: скопируй Style + Lyrics и открой Suno."
           }, 503);
         }
-        const identity = await getIdentity(request, env);
-        const lim = musicLimits(env, identity);
-        if (!(await rateLimit(env, identity, "music", lim.max, lim.window))) {
+        const musicIdentity = await getIdentity(request, env);
+        if (!musicIdentity.guest) await ensureDailyCredits(env, musicIdentity.id, musicIdentity.plan || "free");
+        const lim = musicLimits(env, musicIdentity);
+        if (!(await rateLimit(env, musicIdentity, "music", lim.max, lim.window))) {
           return response(request, env, { error: "RATE_LIMIT", message: lim.label }, 429);
         }
-        return musicGenerate(request, env, identity);
+        const taskRef = id();
+        let charged = false;
+        if (!musicIdentity.guest) {
+          const charge = await spendCredits(env, musicIdentity.id, 10, "Генерация музыки", "music_job", taskRef);
+          if (!charge.ok) return response(request, env, { error: "INSUFFICIENT_CREDITS", message: "Недостаточно кредитов. Пополни баланс.", balance: charge.balance }, 402);
+          charged = true;
+        }
+        const musicResponse = await musicGenerate(request, env, musicIdentity);
+        if (charged && !musicResponse.ok) await grantCredits(env, musicIdentity.id, 10, "Возврат за неудачную генерацию", "music_refund", taskRef);
+        if (musicResponse.ok) await recordEvent(env, "generation", musicIdentity.id, "music", { cost: charged ? 10 : 0 });
+        return musicResponse;
       }
       if (path.startsWith("/api/v1/music/status/") && request.method === "GET") {
         return musicStatus(request, env, path.slice("/api/v1/music/status/".length));
@@ -136,9 +159,10 @@ export default {
       if (path === "/api/v1/capabilities" && request.method === "GET") {
         const workersAI = Boolean(env.AI);
         const suno = env.ENABLE_PAID_SUNO_API === "true" && Boolean(secret(env, "SUNO_API_KEY").present);
-        const identity = await getIdentity(request, env);
-        const jLim = jobLimits(env, identity);
-        const mLim = musicLimits(env, identity);
+        const capabilityIdentity = await getIdentity(request, env);
+        if (!capabilityIdentity.guest) await ensureDailyCredits(env, capabilityIdentity.id, capabilityIdentity.plan || "free");
+        const jLim = jobLimits(env, capabilityIdentity);
+        const mLim = musicLimits(env, capabilityIdentity);
         const yookassa = secret(env, "YOOKASSA_SHOP_ID").present && secret(env, "YOOKASSA_SECRET_KEY").present;
         return response(request, env, {
           image: { enabled: workersAI, model: workersAI ? "@cf/black-forest-labs/flux-1-schnell" : null, provider: workersAI ? "workers-ai" : null, imageToImage: workersAI, imageToImageModel: workersAI ? "@cf/black-forest-labs/flux-2-klein-4b" : null },
@@ -146,7 +170,7 @@ export default {
           video: { enabled: false },
           upload: { enabled: true, maxBytes: 4 * 1024 * 1024 },
           payments: { yookassa },
-          limits: { guest: identity.guest, image: { max: jLim.max, windowSeconds: jLim.window }, music: { max: mLim.max, windowSeconds: mLim.window } }
+          limits: { guest: capabilityIdentity.guest, plan: capabilityIdentity.plan || "free", credits: capabilityIdentity.credits || 0, image: { max: jLim.max, windowSeconds: jLim.window }, music: { max: mLim.max, windowSeconds: mLim.window } }
         });
       }
 
@@ -173,6 +197,7 @@ export default {
 
       if (path === "/api/v1/jobs" && request.method === "POST") {
         const identity = await getIdentity(request, env);
+        if (!identity.guest) await ensureDailyCredits(env, identity.id, identity.plan || "free");
         const lim = jobLimits(env, identity);
         if (!(await rateLimit(env, identity, "jobs", lim.max, lim.window))) {
           return response(request, env, { error: "RATE_LIMIT", message: lim.label }, 429);
@@ -186,19 +211,27 @@ export default {
         if (inputImage && !/^data:image\/(?:jpeg|png|webp);base64,/.test(inputImage)) {
           return response(request, env, { error: "INVALID_INPUT_IMAGE", message: "Поддерживаются только JPEG, PNG и WEBP." }, 400);
         }
+        const jobId = id();
+        let charged = false;
+        if (!identity.guest) {
+          const charge = await spendCredits(env, identity.id, 3, "Генерация изображения", "image_job", jobId);
+          if (!charge.ok) return response(request, env, { error: "INSUFFICIENT_CREDITS", message: "Недостаточно кредитов. Пополни баланс.", balance: charge.balance }, 402);
+          charged = true;
+        }
         let dataUrl;
         try {
           dataUrl = inputImage
             ? await generateImageToImage(env, prompt, inputImage)
             : await generateTextToImage(env, prompt);
         } catch (e) {
+          if (charged) await grantCredits(env, identity.id, 3, "Возврат за неудачную генерацию", "image_refund", jobId);
           if (e.message === "WORKERS_AI_NOT_CONFIGURED") return response(request, env, { error: "PROVIDER_NOT_CONFIGURED", message: "Workers AI не подключён." }, 503);
           if (e.message === "INVALID_INPUT_IMAGE") return response(request, env, { error: "INVALID_INPUT_IMAGE", message: "Не удалось прочитать фото." }, 400);
           if (e.message === "INPUT_IMAGE_TOO_LARGE") return response(request, env, { error: "INPUT_IMAGE_TOO_LARGE", message: "Максимум 4 МБ." }, 413);
           return response(request, env, { error: "GENERATION_FAILED", message: redactSecrets(env, e.message || String(e)) }, 502);
         }
 
-        const jobId = id();
+        await recordEvent(env, "generation", identity.guest ? null : identity.id, "image", { cost: charged ? 3 : 0 });
         let resultUrl = null;
         if (env.R2 && dataUrl.startsWith("data:")) {
           try {
