@@ -31,7 +31,9 @@ export const CATALOG = {
 export async function createPayment(request, env, identity) {
   if (!identity || identity.guest) return { error: "AUTH_REQUIRED", message: "Для покупки войди или создай бесплатный аккаунт.", status: 401 };
   const shopId = secret(env, "YOOKASSA_SHOP_ID"), secretKey = secret(env, "YOOKASSA_SECRET_KEY");
-  if (!shopId.present || !secretKey.present) return { error: "PAYMENT_NOT_CONFIGURED", message: "ЮKassa ещё не подключена.", status: 503 };
+  const vatCode = Number(env.YOOKASSA_VAT_CODE);
+  if (!shopId.present || !secretKey.present || !Number.isInteger(vatCode) || vatCode < 1 || vatCode > 10)
+    return { error: "PAYMENT_NOT_CONFIGURED", message: "Для приёма платежей настрой ЮKassa и YOOKASSA_VAT_CODE согласно налоговому режиму продавца.", status: 503 };
 
   const body = await request.json().catch(() => ({}));
   const productCode = String(body.product || "").trim();
@@ -62,7 +64,7 @@ export async function createPayment(request, env, identity) {
       items: [{
         description: item.name, quantity: "1.00",
         amount: { value: item.amount.toFixed(2), currency: "RUB" },
-        vat_code: 1, payment_mode: "full_payment",
+        vat_code: vatCode, payment_mode: "full_payment",
         payment_subject: item.type === "subscription" ? "service" : "commodity"
       }]
     }
