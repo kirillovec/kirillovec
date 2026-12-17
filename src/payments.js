@@ -142,7 +142,7 @@ export async function handleWebhook(request, env) {
     const base = user.plan_until && new Date(user.plan_until) > new Date() ? new Date(user.plan_until) : new Date();
     const until = new Date(base.getTime() + item.days * 86400000).toISOString();
     statements.push(env.DB.prepare("UPDATE users SET plan=?,plan_until=? WHERE id=? AND changes()=1").bind(item.plan, until, user.id));
-    statements.push(env.DB.prepare("INSERT OR IGNORE INTO credit_transactions (id,user_id,delta,reason,reference_type,reference_id,created_at) SELECT ?,?,?,?,'order',?,? WHERE changes()>=0").bind(id(), user.id, item.credits, "Кредиты тарифа " + item.plan, orderId, now()));
+    statements.push(env.DB.prepare("INSERT OR IGNORE INTO credit_transactions (id,user_id,delta,reason,reference_type,reference_id,created_at) SELECT ?,?,?,?,'order',?,? WHERE changes()=1").bind(id(), user.id, item.credits, "Кредиты тарифа " + item.plan, orderId, now()));
     statements.push(env.DB.prepare("UPDATE users SET credits=credits+? WHERE id=? AND EXISTS (SELECT 1 FROM credit_transactions WHERE user_id=? AND reference_type='order' AND reference_id=?) AND changes()=1").bind(item.credits, user.id, user.id, orderId));
   } else if (item.type === "credits") {
     statements.push(env.DB.prepare("INSERT OR IGNORE INTO credit_transactions (id,user_id,delta,reason,reference_type,reference_id,created_at) SELECT ?,?,?,?,'order',?,? WHERE changes()=1").bind(id(), user.id, item.credits, "Покупка кредитов", orderId, now()));
