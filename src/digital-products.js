@@ -61,7 +61,7 @@ export function zipForProduct(product) {
     const centralHeader = new Uint8Array([
       ...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(dosTime), ...u16(dosDate),
       ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(filename.length), ...u16(0), ...u16(0),
-      ...u16(0), ...u32(0), ...u32(offset)
+      ...u16(0), ...u16(0), ...u32(0), ...u32(offset)
     ]);
     central.push(centralHeader, filename);
     offset += localHeader.length + filename.length + data.length;
