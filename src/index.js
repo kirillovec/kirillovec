@@ -98,10 +98,18 @@ export default {
 
       const assetMatch = path.match(/^\/api\/v1\/assets\/([^/]+)$/);
       if (assetMatch && request.method === "GET") {
-        if (identity.guest || !env.R2) return response(request, env, { error: "ASSET_UNAVAILABLE" }, 404);
+        if (identity.guest) return response(request, env, { error: "ASSET_UNAVAILABLE" }, 404);
         const jobId = decodeURIComponent(assetMatch[1]);
-        const job = await env.DB.prepare("SELECT id,owner FROM jobs WHERE id=? AND owner=?").bind(jobId, identity.subject).first();
+        const job = await env.DB.prepare("SELECT id,owner,result_url FROM jobs WHERE id=? AND owner=?").bind(jobId, identity.subject).first();
         if (!job) return response(request, env, { error: "NOT_FOUND" }, 404);
+        if (typeof job.result_url === "string" && job.result_url.startsWith("data:image/")) {
+          const match = job.result_url.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+          if (!match) return response(request, env, { error: "ASSET_CORRUPT" }, 500);
+          const binary = atob(match[2]), bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          return new Response(bytes, { status: 200, headers: { ...corsHeaders(request, env), "Content-Type": match[1], "Cache-Control": "private, max-age=300" } });
+        }
+        if (!env.R2) return response(request, env, { error: "ASSET_NOT_FOUND" }, 404);
         const object = await env.R2.get("jobs/" + identity.id + "/" + jobId + ".jpg");
         if (!object) return response(request, env, { error: "ASSET_NOT_FOUND" }, 404);
         return new Response(object.body, { status: 200, headers: { ...corsHeaders(request, env), "Content-Type": object.httpMetadata?.contentType || "image/jpeg", "Cache-Control": "private, max-age=300" } });
@@ -190,7 +198,7 @@ export default {
         if (identity.guest) return response(request, env, { jobs: [], music: [], message: "Войди для серверной истории." });
         let jobs = [];
         try {
-          const r = await env.DB.prepare("SELECT id, mode, status, prompt, result_url, created_at FROM jobs WHERE owner = ? ORDER BY created_at DESC LIMIT 50").bind(identity.subject).all();
+          const r = await env.DB.prepare("SELECT id,mode,status,prompt,CASE WHEN length(result_url)>1000 THEN 'https://api.kirillovec.ru/api/v1/assets/'||id ELSE result_url END AS result_url,created_at FROM jobs WHERE owner=? ORDER BY created_at DESC LIMIT 10").bind(identity.subject).all();
           jobs = r.results || [];
         } catch {
           try {
