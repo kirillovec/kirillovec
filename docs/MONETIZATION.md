@@ -69,6 +69,17 @@ Worker variables:
 
 The API host must be publicly reachable for registration, login, payment creation and the YooKassa webhook. Cloudflare Access must not intercept these public API routes; application authentication and admin authorization are enforced in the Worker. Keep the webhook public and rely on server-side payment verification.
 
+## Cloudflare API token permissions
+
+The GitHub secret `CLOUDFLARE_API_TOKEN` must include:
+- Account: Workers Scripts — Edit.
+- Account: D1 — Edit.
+- Zone: Read.
+- Zone DNS: Read and Edit.
+- Zone Workers Routes: Read and Edit.
+
+The deployment workflow can then create/repair the proxied `api.kirillovec.ru` DNS record and bind `api.kirillovec.ru/*` to the Worker. Without DNS and Worker Routes permissions, the Worker code can deploy but the API hostname remains unreachable.
+
 ## Database migrations
 
 The API deployment workflow runs `wrangler d1 migrations apply ... --remote` before deploying the Worker. New schema:
