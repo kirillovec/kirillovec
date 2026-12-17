@@ -87,7 +87,6 @@ jobs:
         run: npx --yes wrangler@4 deploy --config wrangler.toml
 
       - name: Ensure public API DNS record
-        env:
         run: |
           python3 - <<'PY'
           import json, os, urllib.request, urllib.error
@@ -128,7 +127,6 @@ jobs:
           PY
 
       - name: Bind public API hostname to Worker
-        env:
         run: |
           python3 - <<'PY'
           import json, os, urllib.request, urllib.error
