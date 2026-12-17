@@ -91,12 +91,13 @@ jobs:
           zone = zones["result"][0]["id"]
           records = call("GET", f"/zones/{zone}/dns_records?name=api.kirillovec.ru")
           if not records.get("success"): raise SystemExit("Cannot read api.kirillovec.ru DNS records")
-          if not records["result"]:
+          address_records = [r for r in records["result"] if r.get("type") in ("A","AAAA","CNAME")]
+          if not address_records:
               result = call("POST", f"/zones/{zone}/dns_records", {"type":"CNAME","name":"api","content":"kirillovec.ru","ttl":1,"proxied":True})
               if not result.get("success"): raise SystemExit("Could not create proxied api DNS record: "+json.dumps(result.get("errors",[])))
               print("Created proxied api.kirillovec.ru CNAME")
           else:
-              for record in records["result"]:
+              for record in address_records:
                   if not record.get("proxied"):
                       result = call("PATCH", f"/zones/{zone}/dns_records/{record['id']}", {"proxied":True})
                       if not result.get("success"): raise SystemExit("Could not enable proxy for api DNS record")
