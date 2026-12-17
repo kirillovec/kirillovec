@@ -27,22 +27,13 @@ The workflow is **Actions → Deploy AI Studio API**. Static-site publication us
 
 ## Cloudflare Access and Worker JWT validation
 
-Protect the custom API hostname (currently `api.kirillovec.ru`) with a Cloudflare Access application and policy. The Access policy is the external gate in front of the Worker.
+The public API hostname `api.kirillovec.ru` must be reachable by the website's browser clients and by YooKassa webhook delivery. Do **not** put an interactive Cloudflare Access login wall in front of the entire API hostname: it would block registration, login, checkout and payment notifications from users and YooKassa.
 
-The repository currently sets:
+The Worker currently sets `ACCESS_REQUIRED = "false"`. This is intentional for the public API. User-specific routes enforce the application's HttpOnly session cookie; administrative routes enforce the `ADMIN_EMAILS` allowlist. Keep the public health, auth, catalog, capabilities and webhook endpoints reachable. Use Cloudflare WAF/rate limiting and application-level authorization for protection. If Access is used, scope it only to a separate private hostname or administrative surface that does not intercept public browser/API/webhook traffic.
 
-```toml
-ACCESS_REQUIRED = "false"
-```
+The optional Worker JWT validation variables `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` are not required while `ACCESS_REQUIRED` remains false. Do not enable `ACCESS_REQUIRED=true` unless the complete browser session and webhook architecture has been deliberately redesigned and tested.
 
-This means the Worker does not perform a second JWT validation itself. That is intentional for the current setup: the custom API hostname must remain protected by Cloudflare Access. The two Worker-level variables below are therefore **not required** while `ACCESS_REQUIRED` remains false:
-
-- `ACCESS_TEAM_DOMAIN`
-- `ACCESS_AUD`
-
-Only enable `ACCESS_REQUIRED=true` if both variables are configured in the Worker Production environment and the Access JWT validation has been deliberately tested. Do not turn it on as a troubleshooting step; a missing or incorrect value will reject API requests.
-
-`ALLOWED_ORIGINS` should include the website origins, currently `https://kirillovec.ru,https://www.kirillovec.ru`. `MAX_JOBS_PER_HOUR` sets the per-identity generation request limit.
+`ALLOWED_ORIGINS` should include the website origins, currently `https://kirillovec.ru,https://www.kirillovec.ru`. Per-plan image and music limits are enforced in `src/auth.js`; do not set misleading global override variables in `wrangler.toml`.
 
 ## Uploads and storage
 
