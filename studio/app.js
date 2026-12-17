@@ -425,7 +425,7 @@
       label.style.cssText = "font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1";
       label.textContent = (h.prompt || "Без названия").slice(0, 60);
       item.appendChild(label);
-      const open = () => { if (h.dataUrl) showResult(h.dataUrl, h.prompt); };
+      const open = () => { if (h.dataUrl || h.resultUrl) showResult(h.dataUrl || h.resultUrl, h.prompt); };
       item.addEventListener("click", open);
       item.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); } });
       list.appendChild(item);
