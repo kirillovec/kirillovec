@@ -32,7 +32,7 @@ export async function createPayment(request, env, identity) {
   if (!identity || identity.guest) return { error: "AUTH_REQUIRED", message: "Для покупки войди или создай бесплатный аккаунт.", status: 401 };
   const shopId = secret(env, "YOOKASSA_SHOP_ID"), secretKey = secret(env, "YOOKASSA_SECRET_KEY");
   const vatCode = Number(env.YOOKASSA_VAT_CODE);
-  if (!shopId.present || !secretKey.present || !Number.isInteger(vatCode) || vatCode < 1 || vatCode > 10)
+  if (!shopId.present || !secretKey.present || !Number.isInteger(vatCode) || vatCode < 1 || vatCode > 12)
     return { error: "PAYMENT_NOT_CONFIGURED", message: "Для приёма платежей настрой ЮKassa и YOOKASSA_VAT_CODE согласно налоговому режиму продавца.", status: 503 };
 
   const body = await request.json().catch(() => ({}));
