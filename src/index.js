@@ -189,7 +189,7 @@ export default {
         }
         const jLim = jobLimits(env, capabilityIdentity);
         const mLim = musicLimits(env, capabilityIdentity);
-        const yookassa = secret(env, "YOOKASSA_SHOP_ID").present && secret(env, "YOOKASSA_SECRET_KEY").present;
+        const vatCode = Number(env.YOOKASSA_VAT_CODE);\n        const yookassa = secret(env, "YOOKASSA_SHOP_ID").present && secret(env, "YOOKASSA_SECRET_KEY").present && Number.isInteger(vatCode) && vatCode >= 1 && vatCode <= 10;
         return response(request, env, {
           guest: capabilityIdentity.guest,
           plan: capabilityIdentity.guest ? "guest" : (capabilityIdentity.plan || "free"),
