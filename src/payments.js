@@ -1,7 +1,7 @@
 /**
  * Authenticated YooKassa checkout, idempotent fulfilment and email delivery.
  */
-import { grantCredits, recordEvent, rewardReferral } from "./monetization.js";
+import { recordEvent, rewardReferral } from "./monetization.js";
 import { productFileName, zipForProduct } from "./digital-products.js";
 
 function secret(env, key) {
@@ -176,7 +176,6 @@ export async function handleProductDownload(env, orderId, identity) {
   const order = await env.DB.prepare("SELECT id,user_id,product,status FROM orders WHERE id=?").bind(orderId).first();
   if (!order || order.user_id !== identity.id || order.status !== "paid") return { error: "NOT_FOUND", status: 404 };
   if (CATALOG[order.product]?.type !== "product") return { error: "NOT_DOWNLOADABLE", status: 400 };
-  const { zipForProduct } = await import("./digital-products.js");
   const zip = zipForProduct(order.product);
   if (!zip) return { error: "FILE_NOT_FOUND", status: 404 };
   await env.DB.prepare("UPDATE product_deliveries SET downloads=downloads+1 WHERE order_id=?").bind(orderId).run();
