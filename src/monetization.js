@@ -128,10 +128,13 @@ export async function handleMonetization(request, env, path, identity) {
         env.DB.prepare("SELECT plan,COUNT(*) AS n FROM users GROUP BY plan").all(),
         env.DB.prepare("SELECT COALESCE(SUM(credits),0) AS n FROM users").first()
       ]);
-      const registrations = await env.DB.prepare("SELECT COUNT(*) AS n FROM analytics_events WHERE event='registration' AND created_at >= datetime('now','-30 days')").first();
-      const purchases = await env.DB.prepare("SELECT COUNT(*) AS n FROM analytics_events WHERE event='purchase_paid' AND created_at >= datetime('now','-30 days')").first();
+      const [registrations, checkouts, purchases] = await Promise.all([
+        env.DB.prepare("SELECT COUNT(DISTINCT user_id) AS n FROM analytics_events WHERE event='registration' AND created_at >= datetime('now','-30 days')").first(),
+        env.DB.prepare("SELECT COUNT(*) AS n FROM analytics_events WHERE event='checkout_started' AND created_at >= datetime('now','-30 days')").first(),
+        env.DB.prepare("SELECT COUNT(DISTINCT user_id) AS n FROM analytics_events WHERE event='purchase_paid' AND created_at >= datetime('now','-30 days')").first()
+      ]);
       const reg = Number(registrations?.n || 0), buy = Number(purchases?.n || 0);
-      return json({ users: Number(users?.n || 0), paid_orders: Number(paid?.n || 0), pending_orders: Number(pending?.n || 0), revenue_rub: Number(revenue?.n || 0), credits_outstanding: Number(wallet?.n || 0), plans: plans.results || [], events_30d: events.results || [], conversion_30d: { registrations: reg, purchases: buy, percent: reg ? Math.round(buy / reg * 1000) / 10 : 0 } });
+      return json({ users: Number(users?.n || 0), paid_orders: Number(paid?.n || 0), pending_orders: Number(pending?.n || 0), revenue_rub: Number(revenue?.n || 0), credits_outstanding: Number(wallet?.n || 0), plans: plans.results || [], events_30d: events.results || [], conversion_30d: { registrations: reg, checkouts: Number(checkouts?.n || 0), buyers: buy, percent: reg ? Math.round(buy / reg * 1000) / 10 : 0 } });
     }
     if (path === "/api/v1/admin/users" && request.method === "GET") {
       const q = new URL(request.url).searchParams.get("q") || "";
