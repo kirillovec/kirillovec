@@ -1,4 +1,5 @@
 User-agent: Yandex
+Disallow: /admin/
 Allow: /
 
 User-agent: *
