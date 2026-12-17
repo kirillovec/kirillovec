@@ -85,7 +85,8 @@ function loginForm(mode) {
     say(isReg ? "Создаём…" : "Вход…");
     try {
       const body = { email: e.target.email.value, password: e.target.password.value };
-      if (isReg && e.target.display_name) body.display_name = e.target.display_name.value;\n      if (isReg && e.target.referralCode) body.referralCode = e.target.referralCode.value;
+      if (isReg && e.target.display_name) body.display_name = e.target.display_name.value;
+      if (isReg && e.target.referralCode) body.referralCode = e.target.referralCode.value;
       await post(isReg ? "/api/v1/auth/register" : "/api/v1/auth/login", body);
       if (window.koGoal) window.koGoal(isReg ? "register_click" : "login_click");
       say(isReg ? "Аккаунт создан." : "Готово.", "ok");
