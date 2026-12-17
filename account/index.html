@@ -75,7 +75,7 @@ function authChoice() {
 }
 function loginForm(mode) {
   const isReg = mode === "register";
-  panel.innerHTML = '<div class="card"><form id="f"><label>Email</label><input name="email" type="email" autocomplete="email" required><label>Пароль</label><input name="password" type="password" minlength="8" autocomplete="' + (isReg ? "new-password" : "current-password") + '" required>' + (isReg ? "<label>Имя / ник (необязательно)</label><input name=\"display_name\" maxlength=\"40\" placeholder=\"kirillovec\">" : "") + '<div class="row"><button class="primary" type="submit">' + (isReg ? "Создать аккаунт" : "Войти") + '</button><button class="ghost" type="button" id="switch">' + (isReg ? "Уже есть аккаунт" : "Регистрация") + '</button></div></form><div class="row" style="margin-top:12px"><button class="ghost" type="button" id="google">' + GOOGLE_ICON + 'Google</button>' + (isReg ? "" : '<button class="ghost" type="button" id="forgot">Забыл пароль</button>') + '</div></div>';
+  panel.innerHTML = '<div class="card"><form id="f"><label>Email</label><input name="email" type="email" autocomplete="email" required><label>Пароль</label><input name="password" type="password" minlength="8" autocomplete="' + (isReg ? "new-password" : "current-password") + '" required>' + (isReg ? "<label>Имя / ник (необязательно)</label><input name=\"display_name\" maxlength=\"40\" placeholder=\"kirillovec\"><label>Реферальный код (если есть)</label><input name=\"referralCode\" maxlength=\"24\" value=\"" + escapeAttr(params.get("ref") || "") + "\" placeholder=\"KIR...\">" : "") + '<div class="row"><button class="primary" type="submit">' + (isReg ? "Создать аккаунт" : "Войти") + '</button><button class="ghost" type="button" id="switch">' + (isReg ? "Уже есть аккаунт" : "Регистрация") + '</button></div></form><div class="row" style="margin-top:12px"><button class="ghost" type="button" id="google">' + GOOGLE_ICON + 'Google</button>' + (isReg ? "" : '<button class="ghost" type="button" id="forgot">Забыл пароль</button>') + '</div></div>';
   document.getElementById("switch").onclick = () => loginForm(isReg ? "login" : "register");
   document.getElementById("google").onclick = () => oauthStart("google");
   const forgot = document.getElementById("forgot");
@@ -85,7 +85,7 @@ function loginForm(mode) {
     say(isReg ? "Создаём…" : "Вход…");
     try {
       const body = { email: e.target.email.value, password: e.target.password.value };
-      if (isReg && e.target.display_name) body.display_name = e.target.display_name.value;
+      if (isReg && e.target.display_name) body.display_name = e.target.display_name.value;\n      if (isReg && e.target.referralCode) body.referralCode = e.target.referralCode.value;
       await post(isReg ? "/api/v1/auth/register" : "/api/v1/auth/login", body);
       if (window.koGoal) window.koGoal(isReg ? "register_click" : "login_click");
       say(isReg ? "Аккаунт создан." : "Готово.", "ok");
@@ -110,21 +110,54 @@ function resetForm() {
     catch (err) { say(err.message, "err"); }
   };
 }
-function logged(user) {
+async function logged(user) {
+  let billing = null;
+  try { billing = await get("/api/v1/billing/me"); } catch (e) { say("Аккаунт открыт, но баланс пока недоступен: " + e.message, "err"); }
+  if (billing && billing.user) user = Object.assign({}, user, billing.user);
   const verified = !!user.email_verified;
   const plan = (user.plan || "free").toLowerCase();
+  const planLabel = plan === "pro_plus" ? "Pro+" : plan === "pro" ? "Pro" : "Free";
   const planUntil = user.plan_until || "";
   const badge = verified ? '<span class="badge">почта подтверждена</span>' : '<span class="badge warn">нужно подтвердить почту</span>';
-  const planBadge = plan === "pro" ? '<span class="badge" style="background:#2a3a2a;color:#b8e0b8;margin-left:6px">Pro</span>' : '<span class="badge" style="background:#2a2430;color:#c9b8e8;margin-left:6px">Free</span>';
-  const proBlock = plan === "pro"
-    ? '<div class="card" id="pro" style="margin-top:14px;border-color:#3a5a3a;background:#121a14"><strong>Pro активен</strong>' + (planUntil ? '<p class="hint" style="margin:6px 0 0">До ' + escapeHtml(String(planUntil).slice(0, 10)) + '</p>' : '') + '<p class="hint" style="margin:8px 0 0">Повышенные лимиты. Спасибо.</p><div class="row" style="margin-top:10px"><a class="btn ghost" href="/studio/">Открыть Studio →</a></div></div>'
-    : '<div class="card" id="pro" style="margin-top:14px;border-color:#655087"><strong>★ Тариф Pro</strong><p class="hint" style="margin:8px 0 0"><strong>от 299 ₽ / мес</strong> · до 4× лимитов, приоритет, поддержка.</p><div class="row" style="margin-top:12px"><a class="btn primary" data-goal="pro_cta" href="/products/">Оформить на /products/ →</a><a class="btn ghost" href="mailto:kirillovec77@gmail.com?subject=Pro%20plan%20kirillovec">Почта</a></div></div>';
-  panel.innerHTML = '<div class="card"><div class="profile-email">' + escapeHtml(user.email || "") + badge + planBadge + '</div>' + (user.display_name ? '<div style="margin-top:6px;color:var(--muted);font-size:14px">' + escapeHtml(user.display_name) + '</div>' : '') + (!verified ? '<p class="hint">Без подтверждения почты — гостевые лимиты.</p><div class="row"><button class="ghost" type="button" id="resend">Отправить письмо снова</button></div>' : '') + proBlock + '<form id="profile" style="margin-top:16px;border:0;padding:0;background:transparent"><label>Имя / ник</label><input name="display_name" maxlength="40" value="' + escapeAttr(user.display_name || "") + '" placeholder="kirillovec"><div class="row"><button class="ghost" type="submit">Сохранить профиль</button></div></form><form id="pw" style="margin-top:8px;border:0;padding:0;background:transparent"><label>Текущий пароль</label><input name="current" type="password" autocomplete="current-password"><label>Новый пароль</label><input name="next" type="password" minlength="8" autocomplete="new-password"><div class="row"><button class="primary" type="submit">Сменить пароль</button><button class="ghost" type="button" id="out">Выйти</button><a class="btn ghost" href="/studio/">AI Studio</a></div></form></div>';
+  const planBadge = '<span class="badge">' + planLabel + '</span>';
+  const tx = (billing?.transactions || []).slice(0, 8).map(x => '<div class="hint" style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:8px 0"><span>' + escapeHtml(x.reason) + '<br><small>' + escapeHtml(String(x.created_at || "").slice(0,16).replace("T"," ")) + '</small></span><strong style="color:' + (Number(x.delta) >= 0 ? "#9dcea0" : "#e8a0a0") + '">' + (Number(x.delta) > 0 ? "+" : "") + Number(x.delta) + '</strong></div>').join("") || '<p class="hint">Операций пока нет.</p>';
+  const orders = (billing?.orders || []).slice(0, 10).map(o => {
+    const canDownload = o.status === "paid" && String(o.product).startsWith("pack_");
+    return '<div class="hint" style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:9px 0"><span><strong>' + escapeHtml(o.product) + '</strong><br>' + escapeHtml(o.status) + ' · ' + Number(o.amount_rub) + ' ₽ · ' + escapeHtml(String(o.created_at || "").slice(0,10)) + '</span>' + (canDownload ? '<button class="ghost download-order" data-order="' + escapeAttr(o.id) + '" type="button">Скачать</button>' : '') + '</div>';
+  }).join("") || '<p class="hint">Покупок пока нет.</p>';
+  const referralUrl = billing?.referrals?.code ? "https://kirillovec.ru/account/?ref=" + encodeURIComponent(billing.referrals.code) : "";
+  const proBlock = plan !== "free"
+    ? '<div class="card" style="margin-top:14px;border-color:#3a5a3a;background:#121a14"><strong>' + planLabel + ' активен</strong>' + (planUntil ? '<p class="hint">До ' + escapeHtml(String(planUntil).slice(0,10)) + '</p>' : '') + '<p class="hint">Тарифные кредиты и повышенные лимиты подключены.</p><a class="btn ghost" href="/products/">Управление тарифом →</a></div>'
+    : '<div class="card" style="margin-top:14px;border-color:#655087"><strong>★ Улучши тариф</strong><p class="hint">Pro от 299 ₽/мес · Pro+ от 599 ₽/мес.</p><a class="btn primary" href="/products/">Выбрать тариф →</a></div>';
+  panel.innerHTML =
+    '<div class="card"><div class="profile-email">' + escapeHtml(user.email || "") + badge + planBadge + '</div>' +
+    '<div style="font-size:28px;font-weight:800;margin-top:16px">' + Number(user.credits || 0) + ' <span style="font-size:14px;color:var(--muted)">кредитов</span></div>' +
+    '<p class="hint">Изображение — 3 кредита · музыка через API — 10 кредитов. Бесплатный тариф получает ежедневное пополнение.</p>' +
+    (!verified ? '<p class="hint">Подтверди почту, чтобы восстановление аккаунта и уведомления работали надёжно.</p><div class="row"><button class="ghost" type="button" id="resend">Отправить письмо снова</button></div>' : '') +
+    proBlock +
+    '<div class="card" style="margin-top:14px"><strong>Реферальная программа</strong><p class="hint">Пригласи друга. После его первой покупки ты получишь 50 кредитов, друг — 25.</p><div class="hint">Код: <strong>' + escapeHtml(billing?.referrals?.code || "загружается") + '</strong><br>Приглашено: ' + Number(billing?.referrals?.count || 0) + ' · начислено: ' + Number(billing?.referrals?.earned_credits || 0) + ' кредитов</div><div class="row"><button class="ghost" type="button" id="copy-ref" ' + (referralUrl ? "" : "disabled") + '>Скопировать ссылку</button></div></div>' +
+    '<div class="card"><strong>История платежей и покупки</strong>' + orders + '</div>' +
+    '<div class="card"><strong>История баланса</strong>' + tx + '</div>' +
+    '<form id="profile" style="margin-top:16px;border:0;padding:0;background:transparent"><label>Имя / ник</label><input name="display_name" maxlength="40" value="' + escapeAttr(user.display_name || "") + '" placeholder="kirillovec"><div class="row"><button class="ghost" type="submit">Сохранить профиль</button></div></form>' +
+    '<form id="pw" style="margin-top:8px;border:0;padding:0;background:transparent"><label>Текущий пароль</label><input name="current" type="password" autocomplete="current-password"><label>Новый пароль</label><input name="next" type="password" minlength="8" autocomplete="new-password"><div class="row"><button class="primary" type="submit">Сменить пароль</button><button class="ghost" type="button" id="out">Выйти</button><a class="btn ghost" href="/studio/">AI Studio</a><a class="btn ghost" href="/products/">Магазин</a></div></form></div>';
   document.getElementById("out").onclick = async () => { await fetch(API + "/api/v1/auth/logout", { method: "POST", credentials: "include" }); say("Сессия закрыта.", "ok"); loginForm("login"); };
   document.getElementById("pw").onsubmit = async (e) => { e.preventDefault(); say("Сохраняем…"); try { await post("/api/v1/auth/password", { currentPassword: e.target.current.value, password: e.target.next.value }); e.target.reset(); say("Пароль изменён.", "ok"); } catch (err) { say(err.message, "err"); } };
-  document.getElementById("profile").onsubmit = async (e) => { e.preventDefault(); say("Сохраняем…"); try { const data = await post("/api/v1/auth/profile", { display_name: e.target.display_name.value }); say("Профиль обновлён.", "ok"); logged(data.user); } catch (err) { say(err.message, "err"); } };
+  document.getElementById("profile").onsubmit = async (e) => { e.preventDefault(); say("Сохраняем…"); try { const data = await post("/api/v1/auth/profile", { display_name: e.target.display_name.value }); say("Профиль обновлён.", "ok"); await logged(data.user); } catch (err) { say(err.message, "err"); } };
   const resend = document.getElementById("resend");
   if (resend) resend.onclick = async () => { say("Отправка…"); try { const data = await post("/api/v1/auth/resend-verification", {}); say(data.message || "Письмо отправлено.", "ok"); } catch (err) { say(err.message, "err"); } };
+  const copyRef = document.getElementById("copy-ref");
+  if (copyRef) copyRef.onclick = async () => { try { await navigator.clipboard.writeText(referralUrl); say("Реферальная ссылка скопирована.", "ok"); } catch { say("Не удалось скопировать ссылку.", "err"); } };
+  document.querySelectorAll(".download-order").forEach(btn => btn.onclick = async () => {
+    btn.disabled = true; btn.textContent = "Готовим…";
+    try {
+      const r = await fetch(API + "/api/v1/downloads/" + encodeURIComponent(btn.dataset.order), { credentials: "include" });
+      if (!r.ok) { const data = await r.json().catch(() => ({})); throw new Error(data.message || "Скачать не удалось."); }
+      const blob = await r.blob(), url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = "kirillovec-digital-pack.zip"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      say("Пакет скачан.", "ok");
+    } catch (err) { say(err.message, "err"); }
+    finally { btn.disabled = false; btn.textContent = "Скачать"; }
+  });
 }
 (async () => {
   if (oauthErr) say("OAuth: " + decodeURIComponent(oauthErr), "err");
