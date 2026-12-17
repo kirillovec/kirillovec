@@ -162,7 +162,13 @@ export default {
           if (!charge.ok) return response(request, env, { error: "INSUFFICIENT_CREDITS", message: "Недостаточно кредитов. Пополни баланс.", balance: charge.balance }, 402);
           charged = true;
         }
-        const musicResponse = await musicGenerate(request, env, musicIdentity);
+        let musicResponse;
+        try {
+          musicResponse = await musicGenerate(request, env, musicIdentity);
+        } catch (error) {
+          if (charged) await grantCredits(env, musicIdentity.id, 10, "Возврат за неудачную генерацию", "music_refund", taskRef);
+          throw error;
+        }
         if (charged && !musicResponse.ok) await grantCredits(env, musicIdentity.id, 10, "Возврат за неудачную генерацию", "music_refund", taskRef);
         if (musicResponse.ok) await recordEvent(env, "generation", musicIdentity.id, "music", { cost: charged ? 10 : 0 });
         return musicResponse;
