@@ -31,7 +31,7 @@
         banner.style.display = "flex";
         if (user) {
           banner.classList.add("logged");
-          if (bannerText) bannerText.innerHTML = "<strong>" + (user.email || "Аккаунт") + "</strong> · история сохраняется в аккаунте";
+          if (bannerText) bannerText.textContent = (user.email || "Аккаунт") + " · " + (user.plan === "pro_plus" ? "Pro+" : user.plan === "pro" ? "Pro" : "Free") + " · " + Number(user.credits || 0) + " кредитов · история сохраняется в аккаунте";
           if (bannerCta) { bannerCta.textContent = "Аккаунт →"; bannerCta.href = "/account/"; }
         } else {
           banner.classList.remove("logged");
