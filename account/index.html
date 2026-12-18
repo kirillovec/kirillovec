@@ -73,8 +73,8 @@ function offlinePanel() {
   panel.innerHTML =
     '<div class="card offline">' +
     '<h2 style="font-size:18px;margin:0 0 8px">API временно недоступен</h2>' +
-    '<p class="hint" style="margin:0 0 12px">Регистрация, вход и автоматическая оплата через ЮKassa сейчас недоступны. Локальные инструменты Studio (Style Builder, копирование пакетов, шаблоны) работают без API.</p>' +
-    '<p class="hint" style="margin:0 0 12px"><strong>Оформить Pro вручную:</strong> напиши на <a href="mailto:kirillovec77@gmail.com?subject=Pro%20plan%20kirillovec&body=Хочу%20оформить%20Pro.%0AEmail%20для%20активации%3A%20" style="color:var(--accent)">kirillovec77@gmail.com</a> или через Boosty. Укажи email, на который потом привяжем аккаунт.</p>' +
+    '<p class="hint" style="margin:0 0 12px">Регистрация, вход или платёжный шлюз сейчас могут быть недоступны. Локальные инструменты Studio (Style Builder, копирование пакетов, шаблоны) работают без API.</p>' +
+    '<p class="hint" style="margin:0 0 12px"><strong>Оформить Pro вручную:</strong> напиши на <a href="mailto:kirillovec77@gmail.com?subject=Pro%20plan%20kirillovec&body=Хочу%20оформить%20Pro.%0AEmail%20для%20активации%3A%20" style="color:var(--accent)">kirillovec77@gmail.com</a> . Укажи email аккаунта; не отправляй данные банковской карты по почте.</p>' +
     '<div class="row">' +
     '<a class="btn primary" href="/studio/?mode=audio">Открыть Studio →</a>' +
     '<a class="btn ghost" href="/products/">Продукты</a>' +
@@ -142,7 +142,7 @@ async function logged(user) {
   const referralUrl = billing?.referrals?.code ? "https://kirillovec.ru/account/?ref=" + encodeURIComponent(billing.referrals.code) : "";
   const proBlock = plan !== "free"
     ? '<div class="card" style="margin-top:14px;border-color:#3a5a3a;background:#121a14"><strong>' + planLabel + ' активен</strong>' + (planUntil ? '<p class="hint">До ' + escapeHtml(String(planUntil).slice(0,10)) + '</p>' : '') + '<p class="hint">Тарифные кредиты и повышенные лимиты подключены.</p><a class="btn ghost" href="/products/">Управление тарифом →</a></div>'
-    : '<div class="card" style="margin-top:14px;border-color:#655087"><strong>★ Улучши тариф</strong><p class="hint">Pro от 299 ₽/мес · Pro+ от 599 ₽/мес.</p><a class="btn primary" href="/products/">Выбрать тариф →</a></div>';
+    : '<div class="card" style="margin-top:14px;border-color:#655087"><strong>★ Улучши тариф</strong><p class="hint">Pro от 299 ₽ за 30 дней · Pro+ от 599 ₽ за 30 дней. Продление вручную.</p><a class="btn primary" href="/products/">Выбрать тариф →</a></div>';
   panel.innerHTML =
     '<div class="card"><div class="profile-email">' + escapeHtml(user.email || "") + badge + planBadge + '</div>' +
     '<div style="font-size:28px;font-weight:800;margin-top:16px">' + Number(user.credits || 0) + ' <span style="font-size:14px;color:var(--muted)">кредитов</span></div>' +
