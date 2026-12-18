@@ -179,7 +179,7 @@ async function pay(product) {
     if (data.confirmation_url) { msg.textContent = "Переходим к оплате…"; location.href = data.confirmation_url; return; }
     msg.textContent = data.message || data.error || "Не удалось создать платёж.";
   } catch (e) {
-    msg.innerHTML = "API offline. Оплати вручную: <a href=\"mailto:kirillovec77@gmail.com?subject=Pro%20" + encodeURIComponent(product) + "&body=Хочу%20" + encodeURIComponent(product) + ".%0AEmail%3A%20\" style=\"color:#c9a7ff\">kirillovec77@gmail.com</a> или Boosty. Укажи email для активации.";
+    msg.innerHTML = "API offline. Оплати вручную: <a href=\"mailto:kirillovec77@gmail.com?subject=Pro%20" + encodeURIComponent(product) + "&body=Хочу%20" + encodeURIComponent(product) + ".%0AEmail%3A%20\" style=\"color:#c9a7ff\">kirillovec77@gmail.com</a>";
   }
   finally { document.querySelectorAll("[data-pay]").forEach(b => b.disabled = false); }
 }
