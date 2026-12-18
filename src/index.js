@@ -196,9 +196,8 @@ export default {
         }
         const jLim = jobLimits(env, capabilityIdentity);
         const mLim = musicLimits(env, capabilityIdentity);
-        const vatCode = Number(env.YOOKASSA_VAT_CODE);
-        const taxSystemCode = Number(env.YOOKASSA_TAX_SYSTEM_CODE);
-        const yookassa = secret(env, "YOOKASSA_SHOP_ID").present && secret(env, "YOOKASSA_SECRET_KEY").present && Number.isInteger(vatCode) && vatCode >= 1 && vatCode <= 12 && Number.isInteger(taxSystemCode) && taxSystemCode >= 1 && taxSystemCode <= 6;
+        // NPD receipts are issued separately in "Мой налог"; VAT/tax-system receipt fields are not required.
+        const yookassa = secret(env, "YOOKASSA_SHOP_ID").present && secret(env, "YOOKASSA_SECRET_KEY").present;
         return response(request, env, {
           guest: capabilityIdentity.guest,
           plan: capabilityIdentity.guest ? "guest" : (capabilityIdentity.plan || "free"),
