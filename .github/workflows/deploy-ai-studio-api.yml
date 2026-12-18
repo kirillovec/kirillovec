@@ -42,6 +42,10 @@ jobs:
           if token.lower().startswith("bearer"):
               token = token[6:]
           token = token.strip("'").strip('"').strip()
+          print(f"Token length after normalize: {len(token)}")
+          if len(token) >= 8:
+              print(f"Token prefix/suffix (masked): {token[:4]}...{token[-4:]}")
+          print(f"Alphanumeric ratio: {sum(c.isalnum() for c in token)/max(len(token),1):.2f}")
           if len(token) < 20:
               raise SystemExit("CLOUDFLARE_API_TOKEN is too short after normalization. Copy the full token value from Cloudflare.")
           if any(ord(ch) < 33 or ord(ch) > 126 for ch in token):
@@ -61,7 +65,8 @@ jobs:
               with urllib.request.urlopen(request, timeout=20) as response:
                   result = json.load(response)
           except urllib.error.HTTPError as error:
-              raise SystemExit(f"Cloudflare token verification failed: HTTP {error.code}. Re-copy the API Token value and update CLOUDFLARE_API_TOKEN.")
+              body = error.read().decode("utf-8", "replace")[:300]
+              raise SystemExit(f"Cloudflare token verification failed: HTTP {error.code}. Body: {body}. Re-copy a fresh API Token (Account + Zone permissions) into the CLOUDFLARE_API_TOKEN secret.")
           if not result.get("success") or result.get("result", {}).get("status") != "active":
               raise SystemExit("Cloudflare API token is not active. Create/activate a token and update CLOUDFLARE_API_TOKEN.")
           print("Cloudflare API token is syntactically valid and active.")
