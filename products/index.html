@@ -40,12 +40,12 @@ input[type=email]{flex:1;min-width:200px;background:#0f0f13;border:1px solid var
   <a href="/">Главная</a>
   <a href="/studio/?mode=audio">AI Studio</a>
   <a href="/packs/">Бесплатные пакеты</a>
-  <a href="/account/#pro">Pro</a>
+  <a href="/account/">Аккаунт</a>
   <a href="/referrals/">Сервисы</a>
 </nav>
 
 <h1>Цифровые продукты</h1>
-<p class="lead">Подписки, кредиты и цифровые наборы. Для оплаты нужен бесплатный аккаунт: покупки, баланс и история сохраняются в личном кабинете.</p>
+<p class="lead">Подписки, кредиты и цифровые наборы. Авто-оплата через ЮKassa (когда API online). Пока API offline — пиши на почту или Boosty, укажи email для активации.</p>
 
 <div class="grid2">
 <div class="card pro">
@@ -158,7 +158,7 @@ input[type=email]{flex:1;min-width:200px;background:#0f0f13;border:1px solid var
 
 <p class="note">Кредиты и часовые лимиты действуют одновременно. Изображение стоит 3 кредита, музыкальная генерация через API — 10 кредитов. Ручная подготовка Style + Lyrics для Suno не расходует кредиты.</p>
 <p id="payMsg"></p>
-<p class="note">Оплата через ЮKassa. После подтверждения платежа тариф и кредиты активируются автоматически, цифровые наборы появляются в личном кабинете. Счётчик Метрики 114683003.</p>
+<p class="note">Оплата через ЮKassa (когда API online). После подтверждения платежа тариф и кредиты активируются автоматически. Пока API offline — используй кнопки «Почта / Boosty». Счётчик Метрики 114683003.</p>
 </div>
 <script>
 const API = "https://api.kirillovec.ru";
@@ -178,7 +178,9 @@ async function pay(product) {
     const data = await r.json();
     if (data.confirmation_url) { msg.textContent = "Переходим к оплате…"; location.href = data.confirmation_url; return; }
     msg.textContent = data.message || data.error || "Не удалось создать платёж.";
-  } catch (e) { msg.textContent = "API недоступен. Попробуй позже."; }
+  } catch (e) {
+    msg.innerHTML = "API offline. Оплати вручную: <a href=\"mailto:kirillovec77@gmail.com?subject=Pro%20" + encodeURIComponent(product) + "&body=Хочу%20" + encodeURIComponent(product) + ".%0AEmail%3A%20\" style=\"color:#c9a7ff\">kirillovec77@gmail.com</a> или Boosty. Укажи email для активации.";
+  }
   finally { document.querySelectorAll("[data-pay]").forEach(b => b.disabled = false); }
 }
 
@@ -204,7 +206,7 @@ document.getElementById("leadForm").addEventListener("submit", async (e) => {
       e.target.reset();
     }
   } catch {
-    leadMsg.textContent = "Не удалось. Напиши на kirillovec77@gmail.com с темой «Бесплатный пакет».";
+    leadMsg.innerHTML = "API offline. Напиши на <a href=\"mailto:kirillovec77@gmail.com?subject=%D0%91%D0%B5%D1%81%D0%BF%D0%BB%D0%B0%D1%82%D0%BD%D1%8B%D0%B9%20%D0%BF%D0%B0%D0%BA%D0%B5%D1%82%20kirillovec\" style=\"color:#c9a7ff\">kirillovec77@gmail.com</a> с темой «Бесплатный пакет».";
   }
 });
 </script>
