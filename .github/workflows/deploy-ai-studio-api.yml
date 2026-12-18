@@ -42,10 +42,7 @@ jobs:
           if token.lower().startswith("bearer"):
               token = token[6:]
           token = token.strip("'").strip('"').strip()
-          print(f"Token length after normalize: {len(token)}")
-          if len(token) >= 8:
-              print(f"Token prefix/suffix (masked): {token[:4]}...{token[-4:]}")
-          print(f"Alphanumeric ratio: {sum(c.isalnum() for c in token)/max(len(token),1):.2f}")
+          print(f"Cloudflare API token supplied: {'yes' if bool(token) else 'no'}")
           if len(token) < 20:
               raise SystemExit("CLOUDFLARE_API_TOKEN is too short after normalization. Copy the full token value from Cloudflare.")
           if any(ord(ch) < 33 or ord(ch) > 126 for ch in token):
@@ -71,8 +68,16 @@ jobs:
               raise SystemExit("Cloudflare API token is not active. Create/activate a token and update CLOUDFLARE_API_TOKEN.")
           print("Cloudflare API token is syntactically valid and active.")
           PY
-          test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "::error::Add repository secret CLOUDFLARE_ACCOUNT_ID" && exit 1)
-          test -n "$D1_DATABASE_ID" || (echo "::error::Add repository secret D1_DATABASE_ID" && exit 1)
+          python3 - <<'PY'
+          import os, re
+          account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+          database = os.environ.get("D1_DATABASE_ID", "").strip()
+          if not re.fullmatch(r"[a-fA-F0-9]{32}", account):
+              raise SystemExit("CLOUDFLARE_ACCOUNT_ID must be the 32-character Cloudflare Account ID.")
+          if not re.fullmatch(r"[a-fA-F0-9-]{36}", database):
+              raise SystemExit("D1_DATABASE_ID must be the D1 database UUID.")
+          print("Cloudflare Account ID and D1 database ID formats are valid.")
+          PY
           node --check src/index.js
           node --check studio/config.js
 
