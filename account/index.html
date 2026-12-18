@@ -74,7 +74,7 @@ function offlinePanel() {
     '<div class="card offline">' +
     '<h2 style="font-size:18px;margin:0 0 8px">API временно недоступен</h2>' +
     '<p class="hint" style="margin:0 0 12px">Регистрация, вход или платёжный шлюз сейчас могут быть недоступны. Локальные инструменты Studio (Style Builder, копирование пакетов, шаблоны) работают без API.</p>' +
-    '<p class="hint" style="margin:0 0 12px"><strong>Оформить Pro вручную:</strong> напиши на <a href="mailto:kirillovec77@gmail.com?subject=Pro%20plan%20kirillovec&body=Хочу%20оформить%20Pro.%0AEmail%20для%20активации%3A%20" style="color:var(--accent)">kirillovec77@gmail.com</a> . Укажи email аккаунта; не отправляй данные банковской карты по почте.</p>' +
+    '<p class="hint" style="margin:0 0 12px"><strong>Оформить Pro вручную:</strong> напиши на <a href="mailto:kirillovec77@gmail.com?subject=Pro%20plan%20kirillovec&body=Хочу%20оформить%20Pro.%0AEmail%20для%20активации%3A%20" style="color:var(--accent)">kirillovec77@gmail.com</a>. Укажи email аккаунта; не отправляй данные банковской карты по почте.</p>' +
     '<div class="row">' +
     '<a class="btn primary" href="/studio/?mode=audio">Открыть Studio →</a>' +
     '<a class="btn ghost" href="/products/">Продукты</a>' +
@@ -186,7 +186,7 @@ async function logged(user) {
     if (data.user) { logged(data.user); return; }
     authChoice();
   } catch (e) {
-    say("API сейчас недоступен — регистрация и авто-оплата временно offline.", "err");
+    say("API сейчас недоступен — регистрация и платёжная форма временно offline.", "err");
     offlinePanel();
   }
 })();
