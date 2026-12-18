@@ -35,25 +35,24 @@ jobs:
           D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
         run: |
           python3 - <<'PY'
-          import json, os, urllib.request, urllib.error
-          token = os.environ.get("CLOUDFLARE_API_TOKEN_RAW", "").strip().lstrip("\\ufeff")
-          if token.lower().startswith("bearer "):
-              token = token[7:].strip()
-          if len(token) >= 2 and token[0] == token[-1] and token[0] in ("'", '"'):
-              token = token[1:-1].strip()
+          import json, os, urllib.request, urllib.error, re
+          raw = os.environ.get("CLOUDFLARE_API_TOKEN_RAW", "")
+          # Aggressive normalization: remove all whitespace, BOM, quotes, Bearer prefix
+          token = re.sub(r'\s+', '', raw).lstrip('\ufeff')
+          if token.lower().startswith("bearer"):
+              token = token[6:]
+          token = token.strip("'").strip('"').strip()
           if len(token) < 20:
-              raise SystemExit("CLOUDFLARE_API_TOKEN is too short. Copy the full token value from Cloudflare.")
-          if any(ch.isspace() for ch in token):
-              raise SystemExit("CLOUDFLARE_API_TOKEN contains internal whitespace. Copy only the single-line token value; do not include a label or line breaks.")
+              raise SystemExit("CLOUDFLARE_API_TOKEN is too short after normalization. Copy the full token value from Cloudflare.")
           if any(ord(ch) < 33 or ord(ch) > 126 for ch in token):
-              raise SystemExit("CLOUDFLARE_API_TOKEN contains non-ASCII/control characters. Re-copy the token directly from Cloudflare.")
+              raise SystemExit("CLOUDFLARE_API_TOKEN contains non-ASCII/control characters after cleanup. Re-copy the token directly from Cloudflare.")
           if token.startswith("{") or token.startswith("["):
               raise SystemExit("CLOUDFLARE_API_TOKEN looks like JSON, not the token value. Copy only the token string.")
           print("::add-mask::" + token)
           print("::add-mask::" + os.environ.get("CLOUDFLARE_ACCOUNT_ID", ""))
           print("::add-mask::" + os.environ.get("D1_DATABASE_ID", ""))
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
-              env_file.write("CLOUDFLARE_API_TOKEN=" + token + "\\n")
+              env_file.write("CLOUDFLARE_API_TOKEN=" + token + "\n")
           request = urllib.request.Request(
               "https://api.cloudflare.com/client/v4/user/tokens/verify",
               headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"}
@@ -193,4 +192,3 @@ jobs:
           echo
           curl --retry 12 --retry-delay 5 --retry-all-errors --max-time 15 -fsS https://api.kirillovec.ru/api/v1/capabilities
           echo
-
