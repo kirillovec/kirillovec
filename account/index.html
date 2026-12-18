@@ -22,6 +22,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input{wi
 .badge.warn{background:#3a2a1a;color:#e8c9a0}.hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.4}
 #msg{min-height:1.2em;font-size:13px;margin-top:12px}#msg.ok{color:#9dcea0}#msg.err{color:#e8a0a0}
 .profile-email{font-size:15px;font-weight:600;word-break:break-all}.g-icon{width:18px;height:18px;margin-right:8px}
+.offline{border-color:#655087;background:linear-gradient(145deg,#1a1524,#12121b)}
 </style>
 </head>
 <body>
@@ -29,8 +30,8 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input{wi
 <nav>
   <a href="/">Главная</a>
   <a href="/studio/">AI Studio</a>
+  <a href="/products/">Продукты</a>
   <a href="/artist/">Музыка</a>
-  <a href="/творчество/">Творчество</a>
   <a href="/referrals/">Сервисы</a>
 </nav>
 <h1>Аккаунт</h1>
@@ -68,6 +69,18 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, function (c) { return map[c]; });
 }
 function escapeAttr(s) { return escapeHtml(s); }
+function offlinePanel() {
+  panel.innerHTML =
+    '<div class="card offline">' +
+    '<h2 style="font-size:18px;margin:0 0 8px">API временно недоступен</h2>' +
+    '<p class="hint" style="margin:0 0 12px">Регистрация, вход и автоматическая оплата через ЮKassa сейчас недоступны. Локальные инструменты Studio (Style Builder, копирование пакетов, шаблоны) работают без API.</p>' +
+    '<p class="hint" style="margin:0 0 12px"><strong>Оформить Pro вручную:</strong> напиши на <a href="mailto:kirillovec77@gmail.com?subject=Pro%20plan%20kirillovec&body=Хочу%20оформить%20Pro.%0AEmail%20для%20активации%3A%20" style="color:var(--accent)">kirillovec77@gmail.com</a> или через Boosty. Укажи email, на который потом привяжем аккаунт.</p>' +
+    '<div class="row">' +
+    '<a class="btn primary" href="/studio/?mode=audio">Открыть Studio →</a>' +
+    '<a class="btn ghost" href="/products/">Продукты</a>' +
+    '<a class="btn ghost" href="/packs/">Бесплатные пакеты</a>' +
+    '</div></div>';
+}
 function authChoice() {
   panel.innerHTML = '<div class="card"><h2 style="font-size:20px;margin:0 0 8px">Добро пожаловать</h2><p class="hint" style="margin:0 0 16px">Войди или создай аккаунт.</p><div class="row" style="margin-top:0"><button class="primary" type="button" id="choose-login">Войти</button><button class="ghost" type="button" id="choose-register">Зарегистрироваться</button></div></div>';
   document.getElementById("choose-login").onclick = () => loginForm("login");
@@ -168,8 +181,14 @@ async function logged(user) {
     try { const data = await post("/api/v1/auth/verify", { token: verifyToken }); history.replaceState({}, "", "/account/"); say("Почта подтверждена.", "ok"); logged(data.user); return; }
     catch (err) { say(err.message, "err"); }
   }
-  try { const data = await get("/api/v1/auth/me"); if (data.user) { logged(data.user); return; } } catch (e) { say("API сейчас недоступен.", "err"); }
-  authChoice();
+  try {
+    const data = await get("/api/v1/auth/me");
+    if (data.user) { logged(data.user); return; }
+    authChoice();
+  } catch (e) {
+    say("API сейчас недоступен — регистрация и авто-оплата временно offline.", "err");
+    offlinePanel();
+  }
 })();
 </script>
 </body>

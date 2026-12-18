@@ -10,7 +10,13 @@
     if (!banner || !text) return;
     if (!apiBase) {
       banner.style.display = "flex";
-      text.textContent = "API не настроен — лимиты недоступны.";
+      banner.classList.add("warn");
+      text.textContent = "API не настроен — локальные инструменты работают. Pro и кредиты — после поднятия API.";
+      if (cta) {
+        cta.style.display = "";
+        cta.textContent = "Продукты →";
+        cta.href = "/products/";
+      }
       return;
     }
     try {
@@ -62,11 +68,18 @@
         if (cta) {
           cta.style.display = "";
           cta.textContent = "Перейти на Pro →";
-          cta.href = "/account/#pro";
+          cta.href = "/products/";
         }
       }
     } catch (e) {
-      banner.style.display = "none";
+      banner.style.display = "flex";
+      banner.classList.add("warn");
+      text.innerHTML = "<strong>API offline</strong> · локальные Style/Lyrics/шаблоны работают. Оплата Pro — через почту или после поднятия API.";
+      if (cta) {
+        cta.style.display = "";
+        cta.textContent = "Продукты / почта →";
+        cta.href = "/products/";
+      }
     }
   }
 

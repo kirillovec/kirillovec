@@ -1,25 +1,40 @@
 # Roadmap — kirillovec AI Studio
 
-## Сейчас (сделано / в работе)
+Updated: 2026-12-18
+
+## Текущий блокер (критично)
+
+- [ ] **API `api.kirillovec.ru` недоступен** (health → fail). Без него:
+  - нет регистрации/логина
+  - нет автоматической ЮKassa
+  - нет кошелька, рефералов, скачивания платных ZIP
+- [ ] **ЮKassa production secrets** (SHOP_ID, SECRET_KEY, VAT/TAX codes) + тестовый платёж
+- [ ] Resend (verification / purchase emails) + sender domain
+- [ ] Проверить Cloudflare DNS + Worker Routes + что Access не режет публичные API-роуты
+
+См. `docs/MONETIZATION.md` → Important deployment gates.
+
+## Сделано
 
 - [x] Базовая Studio (audio / text / image / video)
 - [x] Suno-пакет: Style Builder + Lyrics + настройки + копирование
 - [x] Экспорт ZIP проекта (Style + Lyrics + LRC/SRT + cover)
 - [x] Браузерный редактор метаданных MP3 + обложка
-- [x] Аккаунт + freemium/Pro лимиты
-- [x] Cloudflare Worker API + D1
-- [x] README, LICENSE, публичный roadmap
+- [x] Аккаунт + freemium/Pro лимиты (код)
+- [x] Cloudflare Worker API + D1 (код)
 - [x] Pro CTA на главной и в аккаунте
 - [x] Free vs Pro сравнение на главной
-- [x] Страница пакетов /packs/ + пресеты (13+)
+- [x] Страница пакетов /packs/ + пресеты
 - [x] Страница продуктов /products/ (Pro мес/год, Pro+, пакеты, лид-форма)
 - [x] docs/PAYMENT-SETUP.md + код ЮKassa create/webhook
 - [x] POST /api/v1/leads + таблица leads
 - [x] Пакеты «НИЗКО», «Обложки 50», «Релизный Plus» в каталоге
+- [x] Offline-friendly messaging на /account/ и /products/ (2026-12-18)
+- [x] Реферальная логика в Worker (награда после первой оплаты)
 
-## Ближайшие цели
+## Ближайшие цели (после поднятия API)
 
-- [ ] ЮKassa: ключи магазина → env → миграция 0007 → авто-активация Pro
+- [ ] ЮKassa: ключи → secrets → миграции → авто-активация Pro
 - [ ] Автодоставка платных пакетов (email / R2 signed URL)
 - [ ] Заполнить ZIP-контент платных пакетов
 - [ ] Ещё пресеты и готовые пакеты
