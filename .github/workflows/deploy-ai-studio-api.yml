@@ -1,5 +1,5 @@
 name: Deploy AI Studio API
-# Public hostname provisioning is idempotent; DNS and Worker Routes permissions are required.
+# The public api.kirillovec.ru Worker route is provisioned separately; deploy only updates the Worker.
 
 on:
   workflow_dispatch:
@@ -37,11 +37,12 @@ jobs:
           python3 - <<'PY'
           import json, os, urllib.request, urllib.error, re
           raw = os.environ.get("CLOUDFLARE_API_TOKEN_RAW", "")
-          # Aggressive normalization: remove all whitespace, BOM, quotes, Bearer prefix
-          token = re.sub(r'\s+', '', raw).lstrip('\ufeff')
-          if token.lower().startswith("bearer"):
-              token = token[6:]
+          # Accept a pasted raw token or a "Bearer <token>" value; normalize
+          # common copy/paste artifacts before setting the Wrangler environment.
+          token = raw.lstrip('\ufeff').strip()
           token = token.strip("'").strip('"').strip()
+          token = re.sub(r'^(?i:Bearer)\s*:?[\s]*', '', token)
+          token = re.sub(r'\s+', '', token).strip("'").strip('"')
           print(f"Cloudflare API token supplied: {'yes' if bool(token) else 'no'}")
           if len(token) < 20:
               raise SystemExit("CLOUDFLARE_API_TOKEN is too short after normalization. Copy the full token value from Cloudflare.")
@@ -115,80 +116,6 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 deploy --config wrangler.toml
-
-      - name: Ensure public API DNS record
-        run: |
-          python3 - <<'PY'
-          import json, os, urllib.request, urllib.error
-          token = os.environ["CLOUDFLARE_API_TOKEN"]
-          base = "https://api.cloudflare.com/client/v4"
-          def call(method, path, payload=None):
-              data = json.dumps(payload).encode() if payload is not None else None
-              req = urllib.request.Request(base + path, data=data, method=method, headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
-              try:
-                  with urllib.request.urlopen(req, timeout=20) as res:
-                      result = json.load(res)
-              except urllib.error.HTTPError as error:
-                  detail = error.read().decode("utf-8", "replace")[:600]
-                  raise SystemExit(f"Cloudflare API {method} {path}: HTTP {error.code}. Check token scope and zone resources. Response: {detail}")
-              if not result.get("success"):
-                  raise SystemExit(f"Cloudflare API {method} {path} failed: " + json.dumps(result.get("errors", []))[:800])
-              return result
-          zones = call("GET", "/zones?name=kirillovec.ru&status=active")
-          if not zones.get("result"): raise SystemExit("Zone kirillovec.ru not found or token lacks Zone:Read.")
-          zone = zones["result"][0]["id"]
-          records = call("GET", f"/zones/{zone}/dns_records?name=api.kirillovec.ru")
-          address_records = [r for r in records["result"] if r.get("type") in ("A","AAAA","CNAME")]
-          if len(address_records) > 1:
-              raise SystemExit("Multiple A/AAAA/CNAME records exist for api.kirillovec.ru. Resolve duplicates manually; workflow will not delete DNS records.")
-          desired = {"type":"CNAME","name":"api","content":"kirillovec.ru","ttl":1,"proxied":True}
-          if not address_records:
-              call("POST", f"/zones/{zone}/dns_records", desired)
-              print("Created proxied api.kirillovec.ru CNAME -> kirillovec.ru")
-          else:
-              record = address_records[0]
-              if record.get("type") != "CNAME":
-                  raise SystemExit(f"api.kirillovec.ru currently has {record.get('type')} record. Review it in Cloudflare DNS and replace it with a proxied CNAME to kirillovec.ru; workflow will not delete an existing A/AAAA record.")
-              if record.get("content") != "kirillovec.ru" or not record.get("proxied"):
-                  call("PATCH", f"/zones/{zone}/dns_records/{record['id']}", desired)
-                  print("Repaired api.kirillovec.ru CNAME target/proxy settings")
-              else:
-                  print("api.kirillovec.ru CNAME already matches the desired proxied target")
-          PY
-
-      - name: Bind public API hostname to Worker
-        run: |
-          python3 - <<'PY'
-          import json, os, urllib.request, urllib.error
-          token = os.environ["CLOUDFLARE_API_TOKEN"]
-          base = "https://api.cloudflare.com/client/v4"
-          def call(method, path, payload=None):
-              data = json.dumps(payload).encode() if payload is not None else None
-              req = urllib.request.Request(base + path, data=data, method=method, headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
-              try:
-                  with urllib.request.urlopen(req, timeout=20) as res:
-                      result = json.load(res)
-              except urllib.error.HTTPError as error:
-                  detail = error.read().decode("utf-8", "replace")[:600]
-                  raise SystemExit(f"Cloudflare API {method} {path}: HTTP {error.code}. Check Zone:Read and Workers Routes:Read/Write for kirillovec.ru. Response: {detail}")
-              if not result.get("success"):
-                  raise SystemExit(f"Cloudflare API {method} {path} failed: " + json.dumps(result.get("errors", []))[:800])
-              return result
-          zones = call("GET", "/zones?name=kirillovec.ru&status=active")
-          if not zones.get("result"): raise SystemExit("Zone kirillovec.ru not found or token lacks Zone:Read.")
-          zone = zones["result"][0]["id"]
-          pattern, script = "api.kirillovec.ru/*", "kirillovec-ai-studio-api"
-          routes = call("GET", f"/zones/{zone}/workers/routes")
-          existing = next((x for x in routes["result"] if x.get("pattern") == pattern), None)
-          if existing and existing.get("script") == script:
-              print("Worker route already points to " + script)
-          elif existing:
-              call("PUT", f"/zones/{zone}/workers/routes/{existing['id']}", {"pattern":pattern,"script":script})
-              print("Updated Worker route " + pattern)
-          else:
-              call("POST", f"/zones/{zone}/workers/routes", {"pattern":pattern,"script":script})
-              print("Created Worker route " + pattern)
-          PY
 
       - name: Smoke test public API endpoints
         run: |
