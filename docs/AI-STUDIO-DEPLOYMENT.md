@@ -25,6 +25,8 @@ The workflow substitutes `D1_DATABASE_ID` into a temporary copy of `wrangler.tom
 
 The workflow is **Actions → Deploy AI Studio API**. Static-site publication uses the separate **Deploy static site to GitHub Pages** workflow.
 
+The API workflow deploys the Worker and runs public smoke tests. It deliberately does not create or modify DNS records or Worker Routes. Keep the existing Cloudflare route `api.kirillovec.ru/*` pointed at `kirillovec-ai-studio-api`; the DNS record and route are managed separately in Cloudflare.
+
 ## Cloudflare Access and Worker JWT validation
 
 The public API hostname `api.kirillovec.ru` must be reachable by the website's browser clients and by YooKassa webhook delivery. Do **not** put an interactive Cloudflare Access login wall in front of the entire API hostname: it would block registration, login, checkout and payment notifications from users and YooKassa.
@@ -42,7 +44,7 @@ The current photo-editing flow sends a resized image inline to the Worker and th
 ## Verification checklist
 
 1. Confirm the latest **Deploy AI Studio API** run is green in GitHub Actions.
-2. Open `https://api.kirillovec.ru/health` while signed in through Cloudflare Access; expect JSON with `ok: true`.
+2. Open `https://api.kirillovec.ru/health` without a Cloudflare Access login wall; expect JSON with `ok: true`.
 3. Open `https://api.kirillovec.ru/api/v1/capabilities`; image should report enabled when the Workers AI binding is present. Video may remain disabled.
 4. Open `https://kirillovec.ru/studio/` and test text-to-image first, then upload a JPG, PNG, or WEBP to test photo editing.
 5. Video mode is a prompt handoff to the selected external service; the user uploads the source image there manually.
@@ -58,7 +60,7 @@ Two different tokens exist. Do not reuse one for the other.
 - Account / Workers Scripts / Edit
 - Account / D1 / Edit
 
-Do not add zone DNS, Email Sending, API token edit, or account member permissions. The workflow no longer calls the zone or email APIs with this token. GitHub Actions permissions for this workflow are `contents: read`.
+Do not add Zone DNS, Workers Routes, Email Sending, API token edit, or account member permissions. The workflow does not call Zone or Workers Routes APIs with this token. GitHub Actions permissions for this workflow are `contents: read`.
 
 **Runtime secrets** belong to the Worker, not the repository and not the browser. Set them in the Worker production environment or with `npx wrangler secret put <NAME>`:
 
