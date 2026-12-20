@@ -32,7 +32,10 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input{wi
   <a href="/studio/">AI Studio</a>
   <a href="/products/">Продукты</a>
   <a href="/artist/">Музыка</a>
-  <a href="/referrals/">Сервисы</a>\n  <a href="/offer/">Оферта</a>\n  <a href="/contacts/">Реквизиты</a>\n  <a href="/privacy/">Конфиденциальность</a>
+  <a href="/referrals/">Сервисы</a>
+  <a href="/offer/">Оферта</a>
+  <a href="/contacts/">Реквизиты</a>
+  <a href="/privacy/">Конфиденциальность</a>
 </nav>
 <h1>Аккаунт</h1>
 <p class="lead">Регистрация привязывает генерации в AI Studio к тебе и открывает историю и лимиты.</p>
@@ -72,14 +75,21 @@ function escapeAttr(s) { return escapeHtml(s); }
 function offlinePanel() {
   panel.innerHTML =
     '<div class="card offline">' +
-    '<h2 style="font-size:18px;margin:0 0 8px">API временно недоступен</h2>' +
-    '<p class="hint" style="margin:0 0 12px">Регистрация, вход или платёжный шлюз сейчас могут быть недоступны. Локальные инструменты Studio (Style Builder, копирование пакетов, шаблоны) работают без API.</p>' +
+    '<h2 style="font-size:18px;margin:0 0 8px">Сервис авторизации временно недоступен</h2>' +
+    '<p class="hint" style="margin:0 0 12px">Форма регистрации доступна. Если сервер ещё не отвечает, отправка данных завершится сообщением об ошибке — введённые данные останутся в форме.</p>' +
+    '<div class="row" style="margin-top:0">' +
+    '<button class="primary" type="button" id="offline-register">Регистрация</button>' +
+    '<button class="ghost" type="button" id="offline-login">Войти</button>' +
+    '</div>' +
+    '<p class="hint" style="margin:12px 0"><strong>Важно:</strong> для создания аккаунта требуется работающий API. Сейчас сайт не подтверждает успешную регистрацию без ответа сервера.</p>' +
     '<p class="hint" style="margin:0 0 12px"><strong>Оформить Pro вручную:</strong> напиши на <a href="mailto:kirillovec77@gmail.com?subject=Pro%20plan%20kirillovec&body=Хочу%20оформить%20Pro.%0AEmail%20для%20активации%3A%20" style="color:var(--accent)">kirillovec77@gmail.com</a>. Укажи email аккаунта; не отправляй данные банковской карты по почте.</p>' +
     '<div class="row">' +
-    '<a class="btn primary" href="/studio/?mode=audio">Открыть Studio →</a>' +
+    '<a class="btn ghost" href="/studio/?mode=audio">Открыть Studio →</a>' +
     '<a class="btn ghost" href="/products/">Продукты</a>' +
     '<a class="btn ghost" href="/packs/">Бесплатные пакеты</a>' +
     '</div></div>';
+  document.getElementById("offline-register").onclick = () => loginForm("register");
+  document.getElementById("offline-login").onclick = () => loginForm("login");
 }
 function authChoice() {
   panel.innerHTML = '<div class="card"><h2 style="font-size:20px;margin:0 0 8px">Добро пожаловать</h2><p class="hint" style="margin:0 0 16px">Войди или создай аккаунт.</p><div class="row" style="margin-top:0"><button class="primary" type="button" id="choose-login">Войти</button><button class="ghost" type="button" id="choose-register">Зарегистрироваться</button></div></div>';
