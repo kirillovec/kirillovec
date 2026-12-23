@@ -4,7 +4,7 @@ Updated: 2026-12-23
 
 ## Текущий блокер (критично)
 
-- [ ] **API `api.kirillovec.ru` недоступен** (health → fail). Без него:
+- [ ] **API `api.kirillovec.ru` — DNS не резолвится** (curl: could not resolve host). Без DNS + Worker Route:
   - нет регистрации/логина
   - нет автоматической ЮKassa
   - нет кошелька, рефералов, скачивания платных ZIP
@@ -12,7 +12,7 @@ Updated: 2026-12-23
 - [ ] Resend (verification / purchase emails) + sender domain
 - [ ] Проверить Cloudflare DNS + Worker Routes + что Access не режет публичные API-роуты
 
-См. `docs/MONETIZATION.md` → Important deployment gates.
+**Чеклист владельца:** `docs/API-UP-NOW.md`
 
 ## Сделано
 
@@ -34,17 +34,20 @@ Updated: 2026-12-23
 - [x] Улучшения CTA и выделения годовой экономии на главной и продуктах (2026-12-20)
 - [x] **Восстановлены главная и /products/** после случайной замены на placeholder (2026-12-22)
 - [x] Явный offline-баннер на /products/ с инструкцией оплаты через почту
+- [x] **Расширен /packs/**: lo-fi, phonk, drill, melodic trap, cloud rap, southern, sad phonk + lead-magnet CTA (2026-12-23)
+- [x] **Гайды:** suno-style, release-checklist + обновлён индекс (2026-12-23)
+- [x] docs/API-UP-NOW.md — пошаговый подъём DNS/Worker/secrets
 
 ## Ближайшие цели (после поднятия API)
 
 - [ ] ЮKassa: ключи → secrets → миграции → авто-активация Pro
 - [ ] Автодоставка платных пакетов (email / R2 signed URL)
 - [ ] Заполнить ZIP-контент платных пакетов
-- [ ] Ещё пресеты и готовые пакеты
 - [ ] Улучшить мобильный UX
 - [ ] Разбить studio/app.js на модули
 - [ ] Простые unit/e2e тесты
 - [ ] Цели в Яндекс Метрике (регистрация, Pro click, lead)
+- [ ] CapCut affiliate: заявка + своя ссылка на /referrals/
 
 ## Среднесрочные
 
@@ -63,6 +66,6 @@ Updated: 2026-12-23
 
 ---
 
-Предложения — через Issues. Монетизация: docs/MONETIZATION.md, docs/PAYMENT-SETUP.md
+Предложения — через Issues. Монетизация: docs/MONETIZATION.md, docs/PAYMENT-SETUP.md, docs/API-UP-NOW.md
 
-Проверка 23.12.2026: API api.kirillovec.ru по-прежнему недоступен (health fail). Статический сайт (главная, /studio/, /products/, /account/, /referrals/, /artist/, /творчество/) работает. Offline-баннер и mailto-фолбэки на /products/ и /account/ на месте. Ручная оплата Pro/пакетов через почту доступна.
+Проверка 23.12.2026 11:40 CET: API hostname не резолвится. Статика работает. Каталог пакетов и гайды расширены. Ручная оплата через почту доступна.
