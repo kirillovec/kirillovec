@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Как собрать Style для Suno — kirillovec</title>
+<meta name="description" content="Структура Style для Suno: genre, instruments, mood, vocal, production. Готовый алгоритм для AI Studio.">
+<link rel="canonical" href="https://kirillovec.ru/guides/suno-style/">
+<style>
+:root{color-scheme:dark;--bg:#090a0f;--panel:#12141d;--line:#292c39;--text:#f4f2f8;--muted:#a4a3b1;--accent:#c9a7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}
+.wrap{max-width:760px;margin:auto;padding:28px 18px 60px}
+nav a{color:var(--muted);text-decoration:none;margin-right:12px;font-size:13px}nav a:hover{color:var(--accent)}
+h1{font-size:1.6rem}h2{font-size:1.15rem;margin-top:28px}
+.muted{color:var(--muted)}pre{background:#0f0f13;border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;font-size:13px}
+a.btn{display:inline-block;margin-top:8px;padding:8px 14px;border-radius:10px;background:linear-gradient(105deg,#e0ceff,#a989ed);color:#17121f;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <a href="/guides/">← Гайды</a>
+  <a href="/studio/?mode=audio">Studio</a>
+  <a href="/packs/">Пакеты</a>
+</nav>
+<h1>Как собрать Style для Suno</h1>
+<p class="muted">Style — это короткая формула звука. Лучше 8–20 понятных тегов, чем длинный рассказ.</p>
+
+<h2>1. Жанр (1–3 тега)</h2>
+<p>Один основной + до двух уточнений: <code>lo-fi hip hop</code>, <code>uk drill</code>, <code>drift phonk</code>, <code>melodic trap</code>, <code>cloud rap</code>, <code>southern hip hop</code>.</p>
+
+<h2>2. Инструменты</h2>
+<p>Конкретика: <code>808 bass</code>, <code>dark piano</code>, <code>atmospheric pads</code>, <code>vinyl crackle</code>, <code>cowbell</code>, <code>sparse hi-hats</code>, <code>guitar sample</code>.</p>
+
+<h2>3. Mood</h2>
+<p>Эмоция и сцена: <code>nocturnal</code>, <code>melancholic</code>, <code>aggressive</code>, <code>introspective</code>, <code>cold and distant</code>, <code>night drive</code>.</p>
+
+<h2>4. Vocal</h2>
+<p><code>male rap vocals</code>, <code>raw spoken flow</code>, <code>melodic rap delivery</code>, <code>autotuned vocals</code>, <code>emotional singing hooks</code>.</p>
+
+<h2>5. Production</h2>
+<p><code>spacey reverb</code>, <code>minimal arrangement</code>, <code>tape saturation</code>, <code>hard-hitting low end</code>, <code>dry mix</code>, <code>cinematic atmosphere</code>.</p>
+
+<h2>Пример</h2>
+<pre>lo-fi hip hop, dark piano, atmospheric pads, vinyl crackle, nocturnal, melancholic, introspective, male rap vocals, raw spoken flow, spacey reverb, minimal arrangement, tape saturation</pre>
+
+<p>Собери Style в <a class="btn" href="/studio/?mode=audio">Audio Lab</a> или возьми готовый из <a href="/packs/" style="color:var(--accent)">/packs/</a>.</p>
+</div>
+</body>
+</html>
