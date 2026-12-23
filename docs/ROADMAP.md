@@ -1,6 +1,6 @@
 # Roadmap — kirillovec AI Studio
 
-Updated: 2026-12-22
+Updated: 2026-12-23
 
 ## Текущий блокер (критично)
 
@@ -65,4 +65,4 @@ Updated: 2026-12-22
 
 Предложения — через Issues. Монетизация: docs/MONETIZATION.md, docs/PAYMENT-SETUP.md
 
-Проверка 22.12.2026: API api.kirillovec.ru по-прежнему недоступен (health fail). Главная и /products/ восстановлены из рабочих версий 20.12 и 19.12. Offline-баннер и mailto-фолбэки на месте. Статический сайт (Studio, packs, account, referrals, artist, творчество) работает.
+Проверка 23.12.2026: API api.kirillovec.ru по-прежнему недоступен (health fail). Статический сайт (главная, /studio/, /products/, /account/, /referrals/, /artist/, /творчество/) работает. Offline-баннер и mailto-фолбэки на /products/ и /account/ на месте. Ручная оплата Pro/пакетов через почту доступна.
