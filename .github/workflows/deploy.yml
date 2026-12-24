@@ -35,6 +35,23 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
+      - name: Checkout My Day application
+        uses: actions/checkout@v4
+        with:
+          repository: kirillovec/my-day
+          ref: main
+          path: my-day
+
+      - name: Build My Day web application
+        working-directory: my-day
+        env:
+          GITHUB_PAGES: "true"
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          test -s ../dist/index.html
+
+
       - name: Validate frontend JavaScript and script references
         run: |
           node --check studio/app.js
@@ -64,6 +81,8 @@ jobs:
             --exclude='node_modules' --exclude='.github' --exclude='docs' \
             --exclude='wrangler.toml' --exclude='*.md' --exclude='.tmp' \
             ./ _site/
+          mkdir -p _site/my-day
+          rsync -a --delete ../dist/ _site/my-day/
 
       - name: Upload site files
         uses: actions/upload-pages-artifact@v3
