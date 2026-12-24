@@ -42,10 +42,11 @@ jobs:
           token = raw.lstrip('\ufeff').strip()
           token = token.strip("'").strip('"').strip()
           token = re.sub(r'^(?i:Bearer)\s*:?[\s]*', '', token)
-          token = re.sub(r'\s+', '', token).strip("'").strip('"')
+          if any(ch.isspace() for ch in token):
+              raise SystemExit("CLOUDFLARE_API_TOKEN contains whitespace inside the value. Paste only the single-line Cloudflare API token, not a Google OAuth secret or downloaded JSON.")
           print(f"Cloudflare API token supplied: {'yes' if bool(token) else 'no'}")
           if len(token) < 20:
-              raise SystemExit("CLOUDFLARE_API_TOKEN is too short after normalization. Copy the full token value from Cloudflare.")
+              raise SystemExit("CLOUDFLARE_API_TOKEN is too short. Copy the full Cloudflare API token value; do not use a Google OAuth Client secret.")
           if any(ord(ch) < 33 or ord(ch) > 126 for ch in token):
               raise SystemExit("CLOUDFLARE_API_TOKEN contains non-ASCII/control characters after cleanup. Re-copy the token directly from Cloudflare.")
           if token.startswith("{") or token.startswith("["):
