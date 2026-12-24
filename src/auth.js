@@ -263,8 +263,14 @@ export async function handleAuth(request, env, path) {
   const oauthStart = path.match(/^\/api\/v1\/auth\/oauth\/(google|yandex|vk)\/start$/);
   if (oauthStart && request.method === "GET") {
     const provider = oauthStart[1];
-    const redirect = new URL(request.url).searchParams.get("redirect") || "https://kirillovec.ru/studio/";
-    const state = b64url(crypto.getRandomValues(new Uint8Array(16))) + "." + b64url(redirect);
+    const requestedRedirect = new URL(request.url).searchParams.get("redirect") || "https://kirillovec.ru/studio/";
+    const allowedRedirectOrigins = new Set(["https://kirillovec.ru", "https://www.kirillovec.ru"]);
+    let redirectUrl;
+    try { redirectUrl = new URL(requestedRedirect, "https://kirillovec.ru"); } catch { redirectUrl = new URL("https://kirillovec.ru/studio/"); }
+    if (!allowedRedirectOrigins.has(redirectUrl.origin)) redirectUrl = new URL("https://kirillovec.ru/studio/");
+    const redirect = redirectUrl.origin + redirectUrl.pathname + redirectUrl.search + redirectUrl.hash;
+    const nonce = b64url(crypto.getRandomValues(new Uint8Array(32)));
+    const state = nonce + "." + b64url(redirect);
     const cb = "https://api.kirillovec.ru/api/v1/auth/oauth/" + provider + "/callback";
     let authUrl;
     if (provider === "google") {
@@ -280,7 +286,9 @@ export async function handleAuth(request, env, path) {
       if (!cid.present) return response(request, env, { error: "OAUTH_NOT_CONFIGURED", message: "VK_CLIENT_ID не задан." }, 503);
       authUrl = "https://oauth.vk.com/authorize?client_id=" + encodeURIComponent(cid.reveal()) + "&redirect_uri=" + encodeURIComponent(cb) + "&response_type=code&scope=email&state=" + encodeURIComponent(state) + "&v=5.199";
     }
-    return Response.redirect(authUrl, 302);
+    const headers = new Headers({ Location: authUrl });
+    headers.append("Set-Cookie", "ko_oauth_state=" + encodeURIComponent(nonce) + "; Path=/api/v1/auth/oauth/" + provider + "/callback; HttpOnly; Secure; SameSite=Lax; Max-Age=600");
+    return new Response(null, { status: 302, headers });
   }
   const oauthCb = path.match(/^\/api\/v1\/auth\/oauth\/(google|yandex|vk)\/callback$/);
   if (oauthCb && request.method === "GET") {
@@ -288,10 +296,28 @@ export async function handleAuth(request, env, path) {
     const url = new URL(request.url);
     const code = url.searchParams.get("code");
     const state = url.searchParams.get("state") || "";
-    let redirectTo = "https://kirillovec.ru/studio/";
-    try { const p = state.split("."); if (p[1]) redirectTo = atob(p[1].replace(/-/g, "+").replace(/_/g, "/")); } catch {}
+    const stateParts = state.split(".");
+    const nonce = stateParts[0] || "";
+    const stateCookie = readCookie(request, "ko_oauth_state");
+    const fallbackRedirect = "https://kirillovec.ru/studio/";
+    let redirectTo = fallbackRedirect;
+    try {
+      if (stateParts[1]) {
+        const decoded = atob(stateParts[1].replace(/-/g, "+").replace(/_/g, "/"));
+        const candidate = new URL(decoded);
+        if (["https://kirillovec.ru", "https://www.kirillovec.ru"].includes(candidate.origin))
+          redirectTo = candidate.origin + candidate.pathname + candidate.search + candidate.hash;
+      }
+    } catch {}
+    const clearStateCookie = "ko_oauth_state=; Path=/api/v1/auth/oauth/" + provider + "/callback; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
+    const failRedirect = (reason) => {
+      const headers = new Headers({ Location: redirectTo + (redirectTo.includes("?") ? "&" : "?") + "oauth_error=" + encodeURIComponent(reason) });
+      headers.append("Set-Cookie", clearStateCookie);
+      return new Response(null, { status: 302, headers });
+    };
+    if (!nonce || !stateCookie || nonce !== stateCookie) return failRedirect("invalid_state");
     if (url.searchParams.get("error") || !code)
-      return Response.redirect(redirectTo + (redirectTo.includes("?") ? "&" : "?") + "oauth_error=" + encodeURIComponent(url.searchParams.get("error") || "no_code"), 302);
+      return failRedirect(url.searchParams.get("error") || "no_code");
     try {
       const profile = await exchangeOAuth(env, provider, code);
       if (!profile.email) throw new Error("no_email");
@@ -313,9 +339,12 @@ export async function handleAuth(request, env, path) {
         try { await env.DB.prepare("UPDATE users SET email_verified = 1, oauth_provider = ?, oauth_subject = ? WHERE id = ?").bind(provider, profile.sub || null, user.id).run(); } catch {}
       }
       const cookie = await issueSession(env, user.id);
-      return new Response(null, { status: 302, headers: { Location: redirectTo, "Set-Cookie": cookie } });
+      const headers = new Headers({ Location: redirectTo });
+      headers.append("Set-Cookie", cookie);
+      headers.append("Set-Cookie", clearStateCookie);
+      return new Response(null, { status: 302, headers });
     } catch (e) {
-      return Response.redirect(redirectTo + (redirectTo.includes("?") ? "&" : "?") + "oauth_error=" + encodeURIComponent(e.message || "oauth_failed"), 302);
+      return failRedirect(e.message || "oauth_failed");
     }
   }
   return response(request, env, { error: "NOT_FOUND", message: "Auth route not found" }, 404);
