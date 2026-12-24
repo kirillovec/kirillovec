@@ -82,7 +82,7 @@ jobs:
             --exclude='wrangler.toml' --exclude='*.md' --exclude='.tmp' \
             ./ _site/
           mkdir -p _site/my-day
-          rsync -a --delete ../dist/ _site/my-day/
+          rsync -a --delete dist/ _site/my-day/
 
       - name: Upload site files
         uses: actions/upload-pages-artifact@v3
