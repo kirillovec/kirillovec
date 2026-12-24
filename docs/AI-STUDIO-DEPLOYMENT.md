@@ -27,6 +27,21 @@ The workflow is **Actions → Deploy AI Studio API**. Static-site publication us
 
 The API workflow deploys the Worker and runs public smoke tests. It deliberately does not create or modify DNS records or Worker Routes. Keep the existing Cloudflare route `api.kirillovec.ru/*` pointed at `kirillovec-ai-studio-api`; the DNS record and route are managed separately in Cloudflare.
 
+## Google OAuth client configuration
+
+The Google OAuth client is a **Web application** client for the Worker-based callback (not the Supabase callback).
+
+In Google Auth Platform → Clients → My Day Web, configure:
+
+- Authorized JavaScript origins: `https://kirillovec.ru` and, if used, `https://www.kirillovec.ru`.
+- Authorized redirect URI: `https://api.kirillovec.ru/api/v1/auth/oauth/google/callback`.
+
+Do not use `https://<project-ref>.supabase.co/auth/v1/callback`: this project exchanges the Google authorization code inside its own Cloudflare Worker and does not use Supabase Auth for this flow.
+
+If the OAuth consent screen is in Testing mode, add the Google account(s) used for testing under Audience → Test users. Public sign-in requires completing the applicable Google OAuth consent-screen publishing/verification steps.
+
+Store `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as Cloudflare Worker secrets only. If a client secret is exposed in a screenshot, chat, repository, or log, rotate it immediately and update the Worker secret; never put it in GitHub source files or the browser.
+
 ## Cloudflare Access and Worker JWT validation
 
 The public API hostname `api.kirillovec.ru` must be reachable by the website's browser clients and by YooKassa webhook delivery. Do **not** put an interactive Cloudflare Access login wall in front of the entire API hostname: it would block registration, login, checkout and payment notifications from users and YooKassa.
