@@ -1,6 +1,6 @@
 # Roadmap — kirillovec AI Studio
 
-Updated: 2026-12-25
+Updated: 2026-12-27
 
 ## Текущий блокер (критично)
 
@@ -37,6 +37,7 @@ Updated: 2026-12-25
 - [x] **Расширен /packs/**: lo-fi, phonk, drill, melodic trap, cloud rap, southern, sad phonk + lead-magnet CTA (2026-12-23)
 - [x] **Гайды:** suno-style, release-checklist + обновлён индекс (2026-12-23)
 - [x] docs/API-UP-NOW.md — пошаговый подъём DNS/Worker/secrets
+- [x] Бесплатный Style+Lyrics lead-magnet CTA на главной + phonk/drill пресеты + Pro баннер в Studio (2026-12-26)
 
 ## Ближайшие цели (после поднятия API)
 
@@ -73,3 +74,5 @@ Updated: 2026-12-25
 Проверка 25.12.2026: API hostname по-прежнему не резолвится. Статика работает. Добавлен бесплатный lead-magnet CTA на главной и дополнительные пресеты + Pro-баннер в Studio.
 
 Проверка 26.12.2026: API hostname по-прежнему не резолвится. Статика работает. Восстановлены полноценные index.html и studio/index.html (были placeholder). Добавлен бесплатный lead-magnet CTA на главной и дополнительные пресеты + Pro-баннер в Studio.
+
+Проверка 27.12.2026: API hostname по-прежнему не резолвится (curl не находит host). Статика работает, offline CTA на /products/ и аккаунте на месте. Ручная оплата через kirillovec77@gmail.com доступна. Бесплатный lead-magnet и Pro-баннеры работают.
