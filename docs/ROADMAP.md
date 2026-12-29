@@ -35,6 +35,7 @@ Updated: 2026-12-29
 - [x] **Гайды:** suno-style, release-checklist + обновлён индекс (2026-12-23)
 - [x] docs/API-UP-NOW.md — пошаговый подъём DNS/Worker/secrets
 - [x] Бесплатный Style+Lyrics lead-magnet CTA на главной + phonk/drill пресеты + Pro баннер в Studio (2026-12-26)
+- [x] CI: min-size + placeholder guard for critical files (validate + deploy) — защита от empty-file incident (2026-12-29)
 
 ## Ближайшие цели (после поднятия API)
 
@@ -76,4 +77,4 @@ Updated: 2026-12-29
 
 Проверка 28.12.2026: API hostname по-прежнему не резолвится. Статика работает. Улучшены тексты бесплатного пакета и offline-оплаты на главной. Ручная оплата и lead-magnet доступны.
 
-Проверка 29.12.2026: API hostname резолвится, /health возвращает {ok:true}. Каталог и capabilities доступны. payments.yookassa пока false (секреты не заданы). Регистрация и локальные инструменты работают. Ручная оплата через почту остаётся рекомендованным путём до настройки ЮKassa.
+Проверка 29.12.2026: API hostname резолвится, /health возвращает {ok:true}. Каталог и capabilities доступны. payments.yookassa пока false (секреты не заданы). Регистрация и локальные инструменты работают. Ручная оплата через почту остаётся рекомендованным путём до настройки ЮKassa. CI: добавлен min-size guard.

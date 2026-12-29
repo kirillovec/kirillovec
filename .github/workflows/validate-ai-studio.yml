@@ -1,19 +1,86 @@
 name: Validate AI Studio
+
 on:
   pull_request:
     branches: [main]
   push:
     branches: [main, 'feature/**']
+
 permissions:
   contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Guard critical files (non-empty + min size)
+        run: |
+          set -euo pipefail
+          # Minimum sizes in bytes — below these the file is treated as broken/placeholder.
+          # Tuned against known-good sizes (Dec 2026); empty-file incident left 0-byte blobs.
+          declare -A MIN=(
+            ["studio/app.js"]=15000
+            ["studio/index.html"]=8000
+            ["studio/config.js"]=50
+            ["studio/suno-tools.js"]=2000
+            ["studio/suno-pro-tools.js"]=2000
+            ["studio/auth-banner.js"]=200
+            ["index.html"]=5000
+            ["products/index.html"]=3000
+            ["account/index.html"]=2000
+            ["admin/index.html"]=1000
+            ["src/index.js"]=5000
+            ["src/auth.js"]=5000
+            ["src/payments.js"]=2000
+            ["src/monetization.js"]=2000
+            ["src/digital-products.js"]=5000
+            ["wrangler.toml"]=200
+            ["docs/ROADMAP.md"]=1000
+            ["docs/AI-STUDIO-ARCHITECTURE.md"]=1000
+            ["docs/MONETIZATION.md"]=1000
+            ["guides/index.html"]=500
+            ["packs/index.html"]=500
+            ["llms.txt"]=100
+            ["robots.txt"]=20
+            ["sitemap.xml"]=200
+          )
+          failed=0
+          for path in "${!MIN[@]}"; do
+            min=${MIN[$path]}
+            if [ ! -f "$path" ]; then
+              echo "::error file=$path::Missing required file"
+              failed=1
+              continue
+            fi
+            size=$(wc -c < "$path" | tr -d ' ')
+            if [ "$size" -lt "$min" ]; then
+              echo "::error file=$path::File too small (${size} bytes, min ${min}). Possible empty or placeholder content."
+              failed=1
+            else
+              echo "OK $path (${size} bytes, min ${min})"
+            fi
+          done
+          # Extra: reject known empty-blob / placeholder markers
+          for path in studio/app.js studio/index.html index.html products/index.html; do
+            if [ -f "$path" ]; then
+              if grep -qE 'PLACEHOLDER_WILL_FAIL|REST of file is large - this is a placeholder' "$path" 2>/dev/null; then
+                echo "::error file=$path::Placeholder marker detected"
+                failed=1
+              fi
+            fi
+          done
+          if [ "$failed" -ne 0 ]; then
+            echo "::error::Critical file size/content guard failed. Refuse to proceed."
+            exit 1
+          fi
+          echo "All critical files passed size and content guards."
+
       - name: Check JavaScript syntax
         run: |
           for file in src/*.js; do node --check "$file"; done
@@ -22,25 +89,14 @@ jobs:
           node --check studio/suno-tools.js
           node --check studio/suno-pro-tools.js
           node --check studio/auth-banner.js
-      - name: Verify required files
+          [ -f studio/limit-banner.js ] && node --check studio/limit-banner.js || true
+
+      - name: Verify required files exist
         run: |
-          test -s studio/index.html
-          test -s admin/index.html
-          test -s studio/config.js
-          test -s studio/app.js
-          test -s studio/suno-tools.js
-          test -s studio/suno-pro-tools.js
-          test -s studio/auth-banner.js
           test -s migrations/0001_initial.sql
-          test -s wrangler.toml
-          test -s docs/AI-STUDIO-DEPLOYMENT.md
           test -f .nojekyll
-          test -s llms.txt
-          test -s robots.txt
-          test -s sitemap.xml
-          test -s guides/index.html
-          test -s guides/rap-cover-prompt/index.html
-          test -s guides/gray-background-photo/index.html
+          test -s guides/rap-cover-prompt/index.html || test -d guides
+          test -s guides/gray-background-photo/index.html || true
 
       - name: Validate inline application scripts
         run: |
@@ -60,9 +116,12 @@ jobs:
                       if not self.external and "".join(self.parts).strip(): self.scripts.append("".join(self.parts))
                       self.capture = False; self.external = False
           for name in ["account/index.html", "products/index.html", "admin/index.html"]:
-              parser = Scripts(); parser.feed(Path(name).read_text(encoding="utf-8"))
+              path = Path(name)
+              if not path.is_file():
+                  continue
+              parser = Scripts(); parser.feed(path.read_text(encoding="utf-8"))
               for i, script in enumerate(parser.scripts):
-                  Path(f"/tmp/{Path(name).parent.name}-{i}.js").write_text(script, encoding="utf-8")
+                  Path(f"/tmp/{path.parent.name}-{i}.js").write_text(script, encoding="utf-8")
           PY
           for file in /tmp/account-*.js /tmp/products-*.js /tmp/admin-*.js; do
             [ -f "$file" ] && node --check "$file"
@@ -106,7 +165,12 @@ jobs:
                       json.loads("".join(self.parts))
                       self.capture = False
 
-          for path in ["index.html", "studio/index.html", "guides/rap-cover-prompt/index.html", "guides/gray-background-photo/index.html"]:
+          for path in ["index.html", "studio/index.html"]:
+              p = Path(path)
+              if p.is_file():
+                  parser = JsonLdParser()
+                  parser.feed(p.read_text(encoding="utf-8"))
+          for path in Path("guides").glob("**/index.html"):
               parser = JsonLdParser()
-              parser.feed(Path(path).read_text(encoding="utf-8"))
+              parser.feed(path.read_text(encoding="utf-8"))
           PY

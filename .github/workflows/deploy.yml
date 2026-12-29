@@ -32,6 +32,43 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Guard critical site files (non-empty + min size)
+        run: |
+          set -euo pipefail
+          declare -A MIN=(
+            ["studio/app.js"]=15000
+            ["studio/index.html"]=8000
+            ["studio/config.js"]=50
+            ["index.html"]=5000
+            ["products/index.html"]=3000
+            ["account/index.html"]=2000
+          )
+          failed=0
+          for path in "${!MIN[@]}"; do
+            min=${MIN[$path]}
+            if [ ! -f "$path" ]; then
+              echo "::error file=$path::Missing required file — abort deploy"
+              failed=1
+              continue
+            fi
+            size=$(wc -c < "$path" | tr -d ' ')
+            if [ "$size" -lt "$min" ]; then
+              echo "::error file=$path::Too small (${size} B, min ${min}). Empty/placeholder — abort deploy to Pages."
+              failed=1
+            else
+              echo "OK $path (${size} B)"
+            fi
+          done
+          for path in studio/app.js studio/index.html index.html; do
+            if grep -qE 'PLACEHOLDER_WILL_FAIL|REST of file is large - this is a placeholder' "$path" 2>/dev/null; then
+              echo "::error file=$path::Placeholder marker detected — abort deploy"
+              failed=1
+            fi
+          done
+          if [ "$failed" -ne 0 ]; then
+            exit 1
+          fi
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
