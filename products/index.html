@@ -48,11 +48,11 @@ input[type=email]{flex:1;min-width:200px;background:#0f0f13;border:1px solid var
 <p class="lead">Больше кредитов, выше лимиты и готовые наборы для регулярной работы. Оплата после входа в аккаунт через ЮKassa. Тарифы — разовая оплата без автопродления. Цифровые наборы появляются в личном кабинете сразу после подтверждения.</p>
 
 <div class="card" style="border-color:#8b6bb8;background:linear-gradient(145deg,#221a30,#14121c);margin-bottom:18px">
-  <strong>Онлайн-оплата временно недоступна</strong>
-  <p style="margin:8px 0 0;color:var(--muted);font-size:14px">API api.kirillovec.ru сейчас не отвечает, поэтому кнопки «Оплатить» перенаправят на почту. Напишите на <a href="mailto:kirillovec77@gmail.com?subject=Pro%20/%20пакет%20kirillovec" style="color:var(--accent)">kirillovec77@gmail.com</a> — укажите нужный тариф (Pro 299 ₽ / год 2490 ₽ / Pro+ / пакет) и email. Активируем вручную в течение дня.</p>
+  <strong>Онлайн-оплата ЮKassa ещё настраивается</strong>
+  <p style="margin:8px 0 0;color:var(--muted);font-size:14px">API работает (регистрация, каталог, генерация изображений). Автоматическая оплата картой пока недоступна — напишите на <a href="mailto:kirillovec77@gmail.com?subject=Pro%20/%20пакет%20kirillovec" style="color:var(--accent)">kirillovec77@gmail.com</a>, укажите тариф (Pro 299 ₽ / год 2490 ₽ / Pro+ / пакет) и email аккаунта. Активируем вручную в течение дня.</p>
   <div style="margin-top:12px">
-    <a class="btn primary" href="mailto:kirillovec77@gmail.com?subject=Pro%20год%202490%20₽%20kirillovec&body=Хочу%20годовой%20Pro%20(2490%20₽).%0AEmail%20аккаунта%3A%20">Купить Pro год 2490 ₽ по почте</a>
-    <a class="btn" href="mailto:kirillovec77@gmail.com?subject=Pro%20месяц%20299%20₽">Pro месяц 299 ₽</a>
+    <a class="btn primary" data-goal="pro_cta" href="mailto:kirillovec77@gmail.com?subject=Pro%20год%202490%20₽%20kirillovec&body=Хочу%20годовой%20Pro%20(2490%20₽).%0AEmail%20аккаунта%3A%20">Купить Pro год 2490 ₽ по почте</a>
+    <a class="btn" data-goal="pro_cta" href="mailto:kirillovec77@gmail.com?subject=Pro%20месяц%20299%20₽">Pro месяц 299 ₽</a>
   </div>
 </div>
 
@@ -66,7 +66,7 @@ input[type=email]{flex:1;min-width:200px;background:#0f0f13;border:1px solid var
     <li>Приоритетная очередь и история</li>
     <li>300 кредитов ежемесячно</li><li>Поддержка и эксклюзивные пресеты</li>
   </ul>
-  <button class="btn primary" data-pay="pro_month">Оплатить 299 ₽</button>
+  <button class="btn primary" data-pay="pro_month" data-goal="pay_click">Оплатить 299 ₽</button>
   <a class="btn" href="mailto:kirillovec77@gmail.com?subject=Вопрос%20по%20тарифу%20Pro">Задать вопрос</a>
 </div>
 
@@ -79,7 +79,7 @@ input[type=email]{flex:1;min-width:200px;background:#0f0f13;border:1px solid var
     <li>12 месяцев без ежемесячных продлений</li>
     <li>Приоритет при поддержке</li>
   </ul>
-  <button class="btn primary" data-pay="pro_year">Оплатить 2490 ₽</button>
+  <button class="btn primary" data-pay="pro_year" data-goal="pay_click">Оплатить 2490 ₽</button>
   <a class="btn" href="mailto:kirillovec77@gmail.com?subject=Вопрос%20по%20годовому%20Pro">Задать вопрос</a>
 </div>
 </div>
@@ -93,13 +93,13 @@ input[type=email]{flex:1;min-width:200px;background:#0f0f13;border:1px solid var
     <li>Эксклюзивные пресеты и ранний доступ к новым инструментам</li>
     <li>Приоритетная поддержка от автора</li>
   </ul>
-  <button class="btn primary" data-pay="pro_plus_month">Оплатить 599 ₽</button>
+  <button class="btn primary" data-pay="pro_plus_month" data-goal="pay_click">Оплатить 599 ₽</button>
   <a class="btn" href="mailto:kirillovec77@gmail.com?subject=Вопрос%20по%20Pro%2B">Задать вопрос</a>
 </div>
 
 <div class="grid2">
-  <div class="card"><h2>100 кредитов</h2><div class="price">99 ₽</div><div class="meta">Для нескольких генераций</div><button class="btn primary" data-pay="credits_100">Купить 100 кредитов</button></div>
-  <div class="card"><h2>500 кредитов</h2><div class="price">399 ₽</div><div class="meta">Выгодный пакет для активной работы</div><button class="btn primary" data-pay="credits_500">Купить 500 кредитов</button></div>
+  <div class="card"><h2>100 кредитов</h2><div class="price">99 ₽</div><div class="meta">Для нескольких генераций</div><button class="btn primary" data-pay="credits_100" data-goal="pay_click">Купить 100 кредитов</button></div>
+  <div class="card"><h2>500 кредитов</h2><div class="price">399 ₽</div><div class="meta">Выгодный пакет для активной работы</div><button class="btn primary" data-pay="credits_500" data-goal="pay_click">Купить 500 кредитов</button></div>
 </div>
 
 <div class="card">
@@ -111,7 +111,7 @@ input[type=email]{flex:1;min-width:200px;background:#0f0f13;border:1px solid var
     <li>Варианты хуков и бриджей</li>
     <li>Чеклист релиза (метаданные, LRC, ZIP)</li>
   </ul>
-  <button class="btn primary" data-pay="pack_release">Купить 349 ₽</button>
+  <button class="btn primary" data-pay="pack_release" data-goal="pay_click">Купить 349 ₽</button>
   <a class="btn" href="mailto:kirillovec77@gmail.com?subject=%D0%9F%D0%B0%D0%BA%D0%B5%D1%82%20%D0%A0%D0%B5%D0%BB%D0%B8%D0%B7%D0%BD%D1%8B%D0%B9%20349">Почта</a>
 </div>
 
@@ -124,7 +124,7 @@ input[type=email]{flex:1;min-width:200px;background:#0f0f13;border:1px solid var
     <li>Промпты обложек smoke / window / low angle</li>
     <li>Подсказки по атмосфере и миксу</li>
   </ul>
-  <button class="btn primary" data-pay="pack_nizko">Купить 399 ₽</button>
+  <button class="btn primary" data-pay="pack_nizko" data-goal="pay_click">Купить 399 ₽</button>
   <a class="btn" href="mailto:kirillovec77@gmail.com?subject=%D0%9F%D0%B0%D0%BA%D0%B5%D1%82%20%D0%9D%D0%98%D0%97%D0%9A%D0%9E%20399">Почта</a>
 </div>
 
@@ -136,7 +136,7 @@ input[type=email]{flex:1;min-width:200px;background:#0f0f13;border:1px solid var
     <li>rap, phonk, lo-fi, melodic</li>
     <li>smoke window, low angle, cinematic portrait</li>
   </ul>
-  <button class="btn primary" data-pay="pack_covers">Купить 249 ₽</button>
+  <button class="btn primary" data-pay="pack_covers" data-goal="pay_click">Купить 249 ₽</button>
   <a class="btn" href="mailto:kirillovec77@gmail.com?subject=%D0%9F%D0%B0%D0%BA%D0%B5%D1%82%20%D0%9E%D0%B1%D0%BB%D0%BE%D0%B6%D0%BA%D0%B8%2030%20249">Почта</a>
 </div>
 
@@ -148,8 +148,8 @@ input[type=email]{flex:1;min-width:200px;background:#0f0f13;border:1px solid var
     <li>Обложки 50 — 50 промптов с негативами и аспектами</li>
     <li>Релизный Plus — 8 жанров + видео-промпты + чеклист</li>
   </ul>
-  <button class="btn primary" data-pay="pack_covers50">Обложки 50 · 399 ₽</button>
-  <button class="btn primary" data-pay="pack_release_plus">Релизный Plus · 549 ₽</button>
+  <button class="btn primary" data-pay="pack_covers50" data-goal="pay_click">Обложки 50 · 399 ₽</button>
+  <button class="btn primary" data-pay="pack_release_plus" data-goal="pay_click">Релизный Plus · 549 ₽</button>
 </div>
 
 <div class="cta">
@@ -187,9 +187,9 @@ async function pay(product) {
     });
     const data = await r.json();
     if (data.confirmation_url) { msg.textContent = "Переходим к оплате…"; location.href = data.confirmation_url; return; }
-    msg.textContent = data.message || data.error || "Не удалось создать платёж.";
+    msg.textContent = data.message || data.error || "Не удалось создать платёж. Напишите на почту.";
   } catch (e) {
-    msg.innerHTML = "API offline. Оплати вручную: <a href=\"mailto:kirillovec77@gmail.com?subject=Pro%20" + encodeURIComponent(product) + "&body=Хочу%20" + encodeURIComponent(product) + ".%0AEmail%3A%20\" style=\"color:#c9a7ff\">kirillovec77@gmail.com</a>";
+    msg.innerHTML = "Онлайн-оплата пока недоступна. Напишите на <a href=\"mailto:kirillovec77@gmail.com?subject=Pro%20" + encodeURIComponent(product) + "&body=Хочу%20" + encodeURIComponent(product) + ".%0AEmail%3A%20\" style=\"color:#c9a7ff\">kirillovec77@gmail.com</a>";
   }
   finally { document.querySelectorAll("[data-pay]").forEach(b => b.disabled = false); }
 }
@@ -210,13 +210,13 @@ document.getElementById("leadForm").addEventListener("submit", async (e) => {
       body: JSON.stringify({ email, source: "free_pack" })
     });
     const data = await r.json();
-    leadMsg.textContent = data.message || (data.ok ? "Готово!" : (data.error || "Ошибка"));
+    leadMsg.textContent = data.message || (data.ok ? "Готово! Пакет отправлен." : (data.error || "Ошибка"));
     if (data.ok) {
       if (window.koGoal) window.koGoal("lead_free_pack");
       e.target.reset();
     }
   } catch {
-    leadMsg.innerHTML = "API offline. Напиши на <a href=\"mailto:kirillovec77@gmail.com?subject=%D0%91%D0%B5%D1%81%D0%BF%D0%BB%D0%B0%D1%82%D0%BD%D1%8B%D0%B9%20%D0%BF%D0%B0%D0%BA%D0%B5%D1%82%20kirillovec\" style=\"color:#c9a7ff\">kirillovec77@gmail.com</a> с темой «Бесплатный пакет».";
+    leadMsg.innerHTML = "Не удалось отправить через API. Напиши на <a href=\"mailto:kirillovec77@gmail.com?subject=%D0%91%D0%B5%D1%81%D0%BF%D0%BB%D0%B0%D1%82%D0%BD%D1%8B%D0%B9%20%D0%BF%D0%B0%D0%BA%D0%B5%D1%82%20kirillovec\" style=\"color:#c9a7ff\">kirillovec77@gmail.com</a> с темой «Бесплатный пакет».";
   }
 });
 </script>
