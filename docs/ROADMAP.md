@@ -1,16 +1,13 @@
 # Roadmap — kirillovec AI Studio
 
-Updated: 2026-12-28
+Updated: 2026-12-29
 
-## Текущий блокер (критично)
+## Текущий статус
 
-- [ ] **API `api.kirillovec.ru` — DNS не резолвится** (curl: could not resolve host). Без DNS + Worker Route:
-  - нет регистрации/логина
-  - нет автоматической ЮKassa
-  - нет кошелька, рефералов, скачивания платных ZIP
-- [ ] **ЮKassa production secrets** (SHOP_ID, SECRET_KEY, VAT/TAX codes) + тестовый платёж
+- [x] **API `api.kirillovec.ru` — DNS резолвится, health ок** (2026-12-29). Регистрация, каталог, capabilities работают.
+- [ ] **ЮKassa production secrets** (SHOP_ID, SECRET_KEY, VAT/TAX codes) + тестовый платёж. Пока `payments.yookassa: false`.
 - [ ] Resend (verification / purchase emails) + sender domain
-- [ ] Проверить Cloudflare DNS + Worker Routes + что Access не режет публичные API-роуты
+- [ ] Заполнить ZIP-контент платных пакетов и автодоставку
 
 **Чеклист владельца:** `docs/API-UP-NOW.md`
 
@@ -78,3 +75,5 @@ Updated: 2026-12-28
 Проверка 27.12.2026: API hostname по-прежнему не резолвится (curl не находит host). Статика работает, offline CTA на /products/ и аккаунте на месте. Ручная оплата через kirillovec77@gmail.com доступна. Бесплатный lead-magnet и Pro-баннеры работают.
 
 Проверка 28.12.2026: API hostname по-прежнему не резолвится. Статика работает. Улучшены тексты бесплатного пакета и offline-оплаты на главной. Ручная оплата и lead-magnet доступны.
+
+Проверка 29.12.2026: API hostname резолвится, /health возвращает {ok:true}. Каталог и capabilities доступны. payments.yookassa пока false (секреты не заданы). Регистрация и локальные инструменты работают. Ручная оплата через почту остаётся рекомендованным путём до настройки ЮKassa.
