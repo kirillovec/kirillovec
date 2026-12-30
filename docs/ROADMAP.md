@@ -1,10 +1,10 @@
 # Roadmap — kirillovec AI Studio
 
-Updated: 2026-12-29
+Updated: 2026-12-30
 
 ## Текущий статус
 
-- [x] **API `api.kirillovec.ru` — DNS резолвится, health ок** (2026-12-29). Регистрация, каталог, capabilities работают.
+- [x] **API `api.kirillovec.ru` — DNS резолвится, health ок** (2026-12-29/30). Регистрация, каталог, capabilities работают.
 - [ ] **ЮKassa production secrets** (SHOP_ID, SECRET_KEY, VAT/TAX codes) + тестовый платёж. Пока `payments.yookassa: false`.
 - [ ] Resend (verification / purchase emails) + sender domain
 - [ ] Заполнить ZIP-контент платных пакетов и автодоставку
@@ -78,3 +78,5 @@ Updated: 2026-12-29
 Проверка 28.12.2026: API hostname по-прежнему не резолвится. Статика работает. Улучшены тексты бесплатного пакета и offline-оплаты на главной. Ручная оплата и lead-magnet доступны.
 
 Проверка 29.12.2026: API hostname резолвится, /health возвращает {ok:true}. Каталог и capabilities доступны. payments.yookassa пока false (секреты не заданы). Регистрация и локальные инструменты работают. Ручная оплата через почту остаётся рекомендованным путём до настройки ЮKassa. CI: добавлен min-size guard.
+
+Проверка 30.12.2026: API /health {ok:true}, каталог продуктов доступен. Статика (главная, /studio/, /products/, /packs/, /referrals/, /account/) работает. Online-оплата ЮKassa ещё не активна (секреты). Рекомендуется ручная активация Pro/пакетов через kirillovec77@gmail.com. Бесплатный lead-magnet и локальные инструменты в порядке. Доступность из РФ — статика через GitHub Pages/Cloudflare в норме.
