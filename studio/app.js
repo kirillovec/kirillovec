@@ -29,7 +29,11 @@
     if (crumb) crumb.textContent = ({ image: "Изображения", audio: "Аудио", video: "Видео", text: "Тексты" })[mode];
     const gen = $("#generate");
     if (gen) gen.textContent = mode === "audio" ? "✦ Создать трек" : "✦ Создать изображение";
-    try { window.history.replaceState(null, "", "?mode=" + mode); } catch (_) {}
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("mode", mode);
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    } catch (_) {}
   }
 
   const PRESETS = {
@@ -658,8 +662,29 @@
       input.addEventListener("input", () => { output.textContent = input.value; });
     }
   });
-  const requestedMode = new URLSearchParams(location.search).get("mode") || "audio";
+  const incoming = new URLSearchParams(location.search);
+  const requestedMode = incoming.get("mode") || (incoming.has("style") ? "audio" : "audio");
   setMode(requestedMode);
+  const incomingStyle = incoming.get("style");
+  const incomingTask = incoming.get("task");
+  if (incomingStyle) {
+    const value = incomingStyle.trim();
+    if (mode === "image" && promptEl) {
+      promptEl.value = value;
+      promptEl.dispatchEvent(new Event("input", { bubbles: true }));
+    } else {
+      const styleOut = $("#style-out");
+      if (styleOut) styleOut.textContent = value;
+      const styleCount = $("#style-count");
+      if (styleCount) styleCount.textContent = value ? value.split(",").filter(Boolean).length : "0";
+    }
+  }
+  if (incomingTask) {
+    const title = $("#track-title");
+    if (title) title.value = incomingTask.trim();
+    const brief = $("#creative-brief");
+    if (brief) brief.value = incomingTask.trim();
+  }
   syncServerHistory();
   console.log("[kirillovec AI Studio] ready, api=", apiBase);
 })();
