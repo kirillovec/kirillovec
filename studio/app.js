@@ -332,10 +332,10 @@
     savePromptLink.href = "/my-day/?add=" + encodeURIComponent(title);
   });
   const shareTrack = $("#share-track");
-  if (shareTrack) shareTrack.style.display = "block";
   const audioGenerateBtn = $("#generate-audio-btn");
   if (audioGenerateBtn) audioGenerateBtn.addEventListener("click", async () => {
     setMode("audio");
+    if (shareTrack) shareTrack.style.display = "block";
     const style = $("#style-out")?.textContent || "";
     const lyrics = $("#lyrics")?.value || "";
     const title = $("#track-title")?.value || "";
