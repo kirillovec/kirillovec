@@ -326,6 +326,13 @@
   }
 
   const generateBtn = $("#generate");
+  const savePromptLink = $("#save-prompt-myday");
+  if (savePromptLink) savePromptLink.addEventListener("click", () => {
+    const title = ($("#track-title")?.value || "Новый трек").trim();
+    savePromptLink.href = "/my-day/?add=" + encodeURIComponent(title);
+  });
+  const shareTrack = $("#share-track");
+  if (shareTrack) shareTrack.style.display = "block";
   const audioGenerateBtn = $("#generate-audio-btn");
   if (audioGenerateBtn) audioGenerateBtn.addEventListener("click", async () => {
     setMode("audio");
