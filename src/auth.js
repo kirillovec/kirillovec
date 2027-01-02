@@ -94,7 +94,7 @@ async function sendMail(env, to, subject, text) {
   const resend = secret(env, "RESEND_API_KEY");
   if (resend.present) {
     const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + resend.reveal(), "Content-Type": "application/json" }, body: JSON.stringify({ from: "kirillovec <noreply@kirillovec.ru>", to: [to], subject, text }) });
-    if (!r.ok) { const e = new Error("MAIL_FAILED"); e.detail = "Почта не приняла письмо."; throw e; }
+    if (!r.ok) { const md = (await r.text().catch(() => "")).slice(0, 180); const e = new Error("MAIL_FAILED"); e.detail = "Почта не приняла письмо" + (md ? ": " + md : "."); throw e; }
     return;
   }
   if (env.EMAIL && typeof env.EMAIL.send === "function") {
@@ -110,8 +110,8 @@ async function createVerifyToken(env, userId, email) {
     await env.DB.prepare("DELETE FROM email_verifications WHERE user_id = ?").bind(userId).run();
     await env.DB.prepare("INSERT INTO email_verifications (id, user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)").bind(id(), userId, await sha256hex(vtoken), vexp, now()).run();
     await sendMail(env, email, "Подтверди почту — kirillovec", "Подтверди почту:\nhttps://kirillovec.ru/account/?verify=" + encodeURIComponent(vtoken) + "\n\n24 часа.");
-    return true;
-  } catch { return false; }
+    return "ok";
+  } catch (mailError) { return "Письмо не отправлено: " + String(mailError && mailError.detail || mailError && mailError.message || mailError).slice(0, 160); }
 }
 async function exchangeOAuth(env, provider, code) {
   const cb = "https://api.kirillovec.ru/api/v1/auth/oauth/" + provider + "/callback";
@@ -172,7 +172,7 @@ export async function handleAuth(request, env, path) {
       const cookie = await issueSession(env, userId);
       const mailed = await createVerifyToken(env, userId, email);
       const user = await env.DB.prepare("SELECT id,email,email_verified,display_name,plan,plan_until,credits,referral_code FROM users WHERE id=?").bind(userId).first();
-      return json({ user: publicUser(user), message: mailed ? "Аккаунт создан. Проверь почту." : "Аккаунт создан." }, 201, { ...corsHeaders(request, env), "Set-Cookie": cookie });
+      return json({ user: publicUser(user), message: mailed === "ok" ? "Аккаунт создан. Проверь почту." : "Аккаунт создан, но письмо не отправилось: " + mailed }, 201, { ...corsHeaders(request, env), "Set-Cookie": cookie });
     }
     let user;
     try { user = await env.DB.prepare("SELECT id,email,password_hash,email_verified,display_name,plan,plan_until,credits,referral_code FROM users WHERE email = ?").bind(email).first(); }
@@ -243,7 +243,7 @@ export async function handleAuth(request, env, path) {
     if (identity.email_verified) return response(request, env, { ok: true, message: "Уже подтверждена." });
     if (!(await rateLimit(env, identity, "resend_verification", 3, 3600))) return response(request, env, { error: "RATE_LIMIT", message: "Слишком много писем. Попробуй позже." }, 429);
     const mailed = await createVerifyToken(env, identity.id, identity.email);
-    if (!mailed) return response(request, env, { error: "MAIL_NOT_CONFIGURED", message: "Почта недоступна." }, 503);
+    if (mailed !== "ok") return response(request, env, { error: "MAIL_FAILED", message: mailed || "Почта недоступна." }, 502);
     return response(request, env, { ok: true, message: "Письмо отправлено." });
   }
   if (path === "/api/v1/auth/verify" && request.method === "POST") {
