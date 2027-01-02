@@ -364,7 +364,7 @@
       if (status) status.textContent = "Генерация...";
       if (stage) stage.innerHTML = '<div class="empty"><h3>Генерация...</h3><p>FLUX · Workers AI</p></div>';
       try {
-        const payload = { mode: "image", prompt: p };
+        const payload = { mode: "image", prompt: p, model: ($("#image-model")?.value || "flux") };
         if (selectedFile) {
           if (status) status.textContent = "Подготовка фото...";
           payload.inputImage = await fileToDataUrl(selectedFile);
@@ -509,7 +509,7 @@
     const output = "ЗАДАЧА: " + TEXT_KINDS[kind] + "\n\nИСХОДНАЯ ИДЕЯ:\n" + brief + "\n\nШАБЛОН / СТРУКТУРА:\n" + structures[kind] + "\n\nИНСТРУКЦИЯ ДЛЯ AI:\n" + TEXT_TEMPLATES[kind];
     if ($("#text-output")) $("#text-output").value=output;
   }
-  $("#build-text-draft")?.addEventListener("click", buildTextDraft);
+const TEXT_SYSTEMS={song:"Ты профессиональный поэт-песенник на русском. Напиши полный текст песни по заданию: со структурой [Verse]/[Chorus], хуком и настроением.",poem:"Ты поэт. Напиши стихотворение по заданию: образное, с ритмом и рифмовкой.",script:"Ты сценарист клипов. Напиши сценарий по заданию: открывающий кадр, развитие, кульминация, финал; указывай свет и действие.",ad:"Ты копирайтер. Напиши рекламный текст с заголовком, главным сообщением, преимуществом и призывом к действию.",prompt:"Ты промпт-инженер. Составь детальный AI-промпт по заданию: SUBJECT, ACTION, SETTING, COMPOSITION, LIGHTING, STYLE, CAMERA, NEGATIVE PROMPT.",description:"Ты редактор. Напиши готовый пост или описание по заданию."};$("#ai-text-btn")?.addEventListener("click", async () => { const brief = $("#text-brief")?.value.trim(); if (!brief) { toast("Опиши идею"); return; } const kind = $("#text-kind")?.value || "song"; const btn = $("#ai-text-btn"); if (btn) { btn.disabled = true; btn.textContent = "Генерирую…"; } try { const r = await fetch(apiBase + "/api/v1/texts", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ prompt: brief, system: TEXT_SYSTEMS[kind] }) }); const data = await r.json(); if (r.ok && data.text) { if ($("#text-output")) $("#text-output").value = data.text; toast("Готово"); } else { toast(data.message || "Не удалось сгенерировать"); } } catch (_) { toast("Сеть недоступна"); } finally { if (btn) { btn.disabled = false; btn.textContent = "✦ Сгенерировать ИИ"; } } });$("#build-text-draft")?.addEventListener("click", buildTextDraft);
   $("#copy-text-draft")?.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText($("#text-output")?.value || ""); toast("Текст скопирован"); }
     catch (_) { toast("Не удалось скопировать"); }
