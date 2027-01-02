@@ -692,6 +692,6 @@
     const brief = $("#creative-brief");
     if (brief) brief.value = incomingTask.trim();
   }
-  syncServerHistory();
+  const incomingQ=incoming.get("q");if(incomingQ){const qMap={audio:"#lyrics",text:"#text-brief",image:"#prompt",video:"#video-brief"};const qTarget=$(qMap[requestedMode]||"#prompt");if(qTarget)qTarget.value=incomingQ.trim();}syncServerHistory();
   console.log("[kirillovec AI Studio] ready, api=", apiBase);
 })();
