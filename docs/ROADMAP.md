@@ -1,10 +1,10 @@
 # Roadmap — kirillovec AI Studio
 
-Updated: 2027-01-01
+Updated: 2027-01-02
 
 ## Текущий статус
 
-- [x] **API `api.kirillovec.ru` — DNS резолвится, health ок** (2026-12-29/30/31). Регистрация, каталог, capabilities работают.
+- [x] **API `api.kirillovec.ru` — DNS резолвится, health ок** (2026-12-29/30/31/01/02). Регистрация, каталог, capabilities работают.
 - [ ] **ЮKassa production secrets** (SHOP_ID, SECRET_KEY, VAT/TAX codes) + тестовый платёж. Пока `payments.yookassa: false`.
 - [ ] Resend (verification / purchase emails) + sender domain
 - [ ] Заполнить ZIP-контент платных пакетов и автодоставку
@@ -85,3 +85,5 @@ Updated: 2027-01-01
 Проверка 31.12.2026: API /health {ok:true}. Статика (главная, /studio/, /products/, /referrals/, /artist/, /творчество/, /account/) работает. ЮKassa secrets ещё не заданы — payments.yookassa: false. На главной уточнён статус (API жив, оплата pending) и усилен прямой mailto-CTA на годовой Pro (2490 ₽). Ручная активация через почту остаётся основным путём. Качество и доступность в норме.
 
 Проверка 01.01.2027: API /health {ok:true}. Статика (главная, /studio/, /products/, /packs/, /referrals/, /artist/, /творчество/, /account/, /my-day/) работает. ЮKassa secrets ещё не заданы — payments.yookassa: false. Обновлён год на главной (2027). Ручная активация через почту остаётся основным путём. Качество и доступность в норме. Небольшие UX/SEO правки внедрены.
+
+Проверка 02.01.2027: API /health {ok:true}. Статика (главная, /studio/, /products/, /packs/, /referrals/, /artist/, /творчество/, /account/, /my-day/, /guides/) работает. ЮKassa secrets ещё не заданы — payments.yookassa: false. Ручная активация через почту остаётся основным путём. Качество, UX, доступность из РФ в норме. Изменений нет, сайт в порядке.
