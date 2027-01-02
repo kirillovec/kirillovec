@@ -134,7 +134,7 @@ body.mode-audio #audio-panel{display:block}
 <input id="file-input" type="file" accept="image/*" hidden>
 <span>Опционально: генерация и редактирование по референсу (FLUX.2 Klein)</span></label>
     <div id="file-preview"><img id="file-thumb" alt=""><div><div id="file-name"></div><div id="file-size" style="font-size:12px;color:var(--muted)"></div></div><button type="button" id="remove-file" style="margin-left:auto;border:0;background:transparent;color:var(--muted);cursor:pointer">×</button></div>
-    <button type="button" class="generate" id="generate">✦ Создать изображение</button>
+    <select id="image-model" style="width:auto;padding:8px 12px;margin-bottom:8px;border-radius:10px;border:1px solid var(--line);background:#0f0f13;color:var(--text);font:inherit;font-size:13px"><option value="flux">FLUX.1 Schnell (быстрая)</option><option value="sdxl">Stable Diffusion XL (детальнее)</option></select><button type="button" class="generate" id="generate">✦ Создать изображение</button>
   </div>
   <div class="panel">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">Результат</h2><span id="result-status" style="font-size:12px;color:var(--muted)">—</span></div>
@@ -207,7 +207,7 @@ body.mode-audio #audio-panel{display:block}
   <div class="panel lyrics-box">
     <h2>Lyrics / Title</h2>
     <input id="track-title" placeholder="Название трека" style="width:100%;margin-bottom:8px;border-radius:10px;border:1px solid var(--line);background:#0f0f13;color:var(--text);padding:10px;font:inherit">
-    <textarea id="lyrics" placeholder="[Verse]\n...\n[Chorus]\n..."></textarea>
+    <textarea id="lyrics" placeholder="[Verse]\n...\n[Chorus]\n..."></textarea><div style="margin-top:8px"><input id="audio-file" type="file" accept="audio/*" style="font-size:12px;color:var(--muted)"><button type="button" id="transcribe-btn" style="border:1px solid var(--line);background:#15151b;color:#e6d8ff;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;margin-left:6px">Распознать аудио</button></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
       <button type="button" data-tag="[Verse]" style="border:1px solid var(--line);background:#15151b;color:#c7c3d1;border-radius:8px;padding:6px 8px;font-size:12px;cursor:pointer">[Verse]</button>
       <button type="button" data-tag="[Chorus]" style="border:1px solid var(--line);background:#15151b;color:#c7c3d1;border-radius:8px;padding:6px 8px;font-size:12px;cursor:pointer">[Chorus]</button>
@@ -257,14 +257,14 @@ body.mode-audio #audio-panel{display:block}
 <div id="text-panel">
   <div class="panel workspace">
     <h2>Текстовая мастерская</h2>
-    <p class="mode-note">Собирай структуру песни, стихотворения, сценария или рекламного текста. Инструмент помогает оформить материал и подготовить задание для выбранной AI-модели; генерация языковой моделью на сервере пока не подключена.</p>
+    <p class="mode-note">Собирай структуру песни, стихотворения, сценария или рекламного текста. Инструмент помогает оформить материал и подготовить задание для выбранной AI-модели; нажми «Сгенерировать ИИ» — языковая модель на сервере напишет текст целиком.</p>
     <label class="mode-note" for="text-kind">Тип материала</label>
     <select id="text-kind" class="field">
       <option value="song">Текст песни</option><option value="poem">Стихотворение</option><option value="script">Сценарий клипа</option><option value="ad">Рекламный текст</option><option value="prompt">AI-промпт</option><option value="description">Описание / пост</option>
     </select>
     <label class="mode-note" for="text-brief" style="display:block;margin-top:12px">Тема, идея и пожелания</label>
     <textarea id="text-brief" placeholder="Например: меланхоличный рэп о воспоминаниях, низкий мужской голос, без пафоса..."></textarea>
-    <div class="action-row"><button type="button" id="build-text-draft">Собрать структуру</button><button type="button" id="copy-text-draft">Копировать</button><button type="button" id="download-text-draft">Скачать TXT</button></div>
+    <div class="action-row"><button type="button" id="ai-text-btn">✦ Сгенерировать ИИ</button><button type="button" id="build-text-draft">Собрать структуру</button><button type="button" id="copy-text-draft">Копировать</button><button type="button" id="download-text-draft">Скачать TXT</button></div>
     <h2 style="margin-top:18px">Рабочий текст</h2><textarea id="text-output" placeholder="Здесь появится шаблон / рабочая структура. Можно редактировать вручную."></textarea>
   </div>
   <div class="panel"><h2>Быстрые шаблоны</h2><div class="action-row"><button type="button" data-text-template="song">Песня</button><button type="button" data-text-template="clip">Клип</button><button type="button" data-text-template="ad">Реклама</button><button type="button" data-text-template="image">Промпт изображения</button></div></div>
