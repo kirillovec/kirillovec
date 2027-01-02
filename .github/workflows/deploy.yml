@@ -75,7 +75,7 @@ jobs:
       - name: Checkout My Day application
         uses: actions/checkout@v4
         with:
-          repository: kirillovec/my-day
+          repository: kirillovec/syncday
           ref: main
           path: my-day
 
