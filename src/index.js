@@ -60,9 +60,9 @@ function decodeImageDataUrl(value) {
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   return { bytes, mime: prefix.slice(5, prefix.indexOf(";")) };
 }
-async function generateTextToImage(env, prompt) {
+async function generateTextToImage(env, prompt, model) {
   if (!env.AI) throw new Error("WORKERS_AI_NOT_CONFIGURED");
-  const result = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt: String(prompt).slice(0, 2048), steps: 4 });
+  const result = await env.AI.run(model === "sdxl" ? "@cf/stabilityai/stable-diffusion-xl-base-1.0" : "@cf/black-forest-labs/flux-1-schnell", model === "sdxl" ? { prompt: String(prompt).slice(0, 2048), num_steps: 12 } : { prompt: String(prompt).slice(0, 2048), steps: 4 });
   return resultToDataUrl(result);
 }
 async function generateImageToImage(env, prompt, inputImage) {
@@ -204,7 +204,7 @@ export default {
           credits: creditBalance,
           image: { enabled: workersAI, model: workersAI ? "@cf/black-forest-labs/flux-1-schnell" : null, provider: workersAI ? "workers-ai" : null, imageToImage: workersAI, imageToImageModel: workersAI ? "@cf/black-forest-labs/flux-2-klein-4b" : null },
           music: { enabled: suno, provider: suno ? "sunoapi.org" : null, model: "V6" },
-          video: { enabled: false },
+          video: { enabled: false }, texts: { enabled: workersAI, model: workersAI ? "@cf/meta/llama-3.3-70b-instruct-fp8-fast" : null }, transcribe: { enabled: workersAI, model: workersAI ? "@cf/openai/whisper" : null }, imageModels: workersAI ? ["flux-1-schnell", "sdxl"] : [],
           upload: { enabled: true, maxBytes: 4 * 1024 * 1024 },
           payments: { yookassa },
           limits: { guest: capabilityIdentity.guest, plan: capabilityIdentity.guest ? "guest" : (capabilityIdentity.plan || "free"), credits: creditBalance, image: { max: jLim.max, windowSeconds: jLim.window }, music: { max: mLim.max, windowSeconds: mLim.window } }
@@ -259,7 +259,7 @@ export default {
         try {
           dataUrl = inputImage
             ? await generateImageToImage(env, prompt, inputImage)
-            : await generateTextToImage(env, prompt);
+            : await generateTextToImage(env, prompt, body.model === "sdxl" ? "sdxl" : "flux");
         } catch (e) {
           if (charged) await grantCredits(env, identity.id, 3, "Возврат за неудачную генерацию", "image_refund", jobId);
           if (e.message === "WORKERS_AI_NOT_CONFIGURED") return response(request, env, { error: "PROVIDER_NOT_CONFIGURED", message: "Workers AI не подключён." }, 503);
@@ -292,7 +292,7 @@ export default {
         return response(request, env, { id: jobId, status: "succeeded", mode: "image", result: { type: "image", dataUrl }, resultUrl }, 201);
       }
 
-      return response(request, env, { error: "NOT_FOUND", message: "Not found" }, 404);
+if (path === "/api/v1/texts" && request.method === "POST") { if (!env.AI) return response(request, env, { error: "AI_NOT_CONFIGURED" }, 503); if (!(await rateLimit(env, identity, "texts", 20, 3600))) return response(request, env, { error: "RATE_LIMIT", message: "Слишком много текстовых запросов. Попробуй позже." }, 429); const body = await request.json().catch(() => ({})); const prompt = String(body.prompt || "").trim().slice(0, 2000); if (!prompt) return response(request, env, { error: "INVALID_INPUT", message: "Запрос обязателен." }, 400); const sys = String(body.system || "Ты полезный творческий ассистент в AI Studio. Отвечай кратко и по делу на русском, если пользователь не просил иначе.").slice(0, 600); let answer = ""; try { const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: [{ role: "system", content: sys }, { role: "user", content: prompt }], max_tokens: 1024 }); answer = String(r && r.response || "").trim(); } catch (e) { return response(request, env, { error: "TEXT_FAILED", message: redactSecrets(env, e.message || String(e)) }, 502); } if (!identity.guest) await recordEvent(env, "generation", identity.id, "text", { cost: 0 }); return response(request, env, { ok: true, text: answer }); } if (path === "/api/v1/transcribe" && request.method === "POST") { if (!env.AI) return response(request, env, { error: "AI_NOT_CONFIGURED" }, 503); if (!(await rateLimit(env, identity, "transcribe", 10, 3600))) return response(request, env, { error: "RATE_LIMIT", message: "Слишком много запросов распознавания. Попробуй позже." }, 429); const body = await request.json().catch(() => ({})); const audio = String(body.audio || ""); if (!/^data:audio\/[a-zA-Z0-9.+-]+;base64,/.test(audio)) return response(request, env, { error: "INVALID_INPUT", message: "Нужен аудиофайл в base64 data URL." }, 400); const raw = audio.slice(audio.indexOf(",") + 1); if (raw.length > 6000000) return response(request, env, { error: "AUDIO_TOO_LARGE", message: "Максимум 4,5 МБ." }, 413); let text = ""; try { const r = await env.AI.run("@cf/openai/whisper", { audio: raw }); text = String(r && r.text || "").trim(); } catch (e) { return response(request, env, { error: "TRANSCRIBE_FAILED", message: redactSecrets(env, e.message || String(e)) }, 502); } if (!identity.guest) await recordEvent(env, "generation", identity.id, "transcribe", { cost: 0 }); return response(request, env, { ok: true, text }); } return response(request, env, { error: "NOT_FOUND", message: "Not found" }, 404);
     } catch (error) {
       console.error(redactSecrets(env, error.stack || error.message));
       return response(request, env, { error: "INTERNAL_ERROR", message: "Внутренняя ошибка." }, 500);
